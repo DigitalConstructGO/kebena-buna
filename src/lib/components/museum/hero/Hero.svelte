@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { setupGsap } from '#lib/gsap.js';
+	import { afterLoad } from '#lib/reveal.js';
 	import { m } from '#lib/i18n.ts';
 	import { createRain } from './rain';
 	import {
@@ -35,6 +36,8 @@
 	let pour: HTMLVideoElement;
 	let pourAsked = false;
 	let ready = $state(false);
+	/** the page has loaded: the later scenes get their posters */
+	let later = $state(false);
 	let time = $state(0);
 	let sound = $state(false);
 	const current = $derived(CHAPTERS.findLastIndex((c) => time >= c.at - 0.05));
@@ -243,6 +246,12 @@
 		if (nursery.readyState >= 4) askFilm();
 		const gl = createStageGL(scenesCanvas, clips, () => (onCanvas = false));
 		onCanvas = !!gl;
+		// the later scenes' posters are a screen nobody sees until they scroll: they wait for the
+		// page to load, so the first scene's picture has the line to itself
+		const stopLater = afterLoad(() => {
+			later = true;
+			void tick().then(() => gl?.posters());
+		});
 
 		// Where the viewer looks from: the mouse on a desktop, the phone's tilt where the browser
 		// shares it without asking. iOS asks first, with a prompt; there the scenes stay straight on.
@@ -389,6 +398,7 @@
 
 		return () => {
 			dead = true;
+			stopLater();
 			clearTimeout(filmLater);
 			nursery.removeEventListener('canplaythrough', askFilm);
 			gsap.ticker.remove(meter);
@@ -414,7 +424,7 @@
 
 <!-- away: the full-screen film grain repaints every step, so it rests while the hero is out of view -->
 <section
-	class={['hero', { ready, sound, away: !onScreen, gl: onCanvas }]}
+	class={['hero', { ready, later, sound, away: !onScreen, gl: onCanvas }]}
 	bind:this={root}
 	aria-labelledby="hero-title"
 >
@@ -628,12 +638,14 @@
 	.nursery {
 		background-image: url('/hero/nursery-start.webp');
 	}
-	.film {
+	.hero.later .film {
 		background-image: url('/hero/film-start.webp');
 	}
 	.pour {
-		background-image: url('/hero/cup-start.webp');
 		background-position: 50% 50%;
+	}
+	.hero.later .pour {
+		background-image: url('/hero/cup-start.webp');
 	}
 	/* every scene after the first waits hidden; the timeline's draw() shows each one as it is poured in */
 	.film {
@@ -1062,10 +1074,10 @@
 		.hero .nursery {
 			background-image: url('/hero/nursery-start-sq.webp');
 		}
-		.hero .film {
+		.hero.later .film {
 			background-image: url('/hero/growth-start-sq.webp');
 		}
-		.hero .pour {
+		.hero.later .pour {
 			background-image: url('/hero/cup-start-sq.webp');
 		}
 		.hero .copy {

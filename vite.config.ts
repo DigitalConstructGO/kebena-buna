@@ -5,6 +5,34 @@ import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { adminKit } from '@nahu/admin-kit/vite';
+import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
+
+/**
+ * Each compiled message asks `#lib/siteTextEdits.ts` for the dashboard's edit before giving its
+ * own text. Done here, message by message, so a page's bundle keeps only the messages it uses.
+ */
+function siteTextEdits(): Plugin {
+	const edits = fileURLToPath(new URL('./src/lib/siteTextEdits.ts', import.meta.url));
+	const message = /virtual:paraglide\/[^/]+\/messages\/([A-Za-z_$][\w$]*)\.js$/;
+	return {
+		name: 'kebena:site-text-edits',
+		enforce: 'post',
+		transform(code, id) {
+			const key = message.exec(id)?.[1];
+			if (!key || key.startsWith('_')) return;
+			const head = `export const ${key} =`;
+			if (code.split(head).length !== 2) this.error(`site text: no single "${head}" in ${id}`);
+			return (
+				`import { edited as __edited } from ${JSON.stringify(edits)};\n` +
+				code.replace(head, `const __written_${key} =`) +
+				`\nexport const ${key} = (inputs = {}, options = {}) =>` +
+				` __edited(${JSON.stringify(key)}, inputs, options.locale ?? getLocale()) ??` +
+				` __written_${key}(inputs, options);\n`
+			);
+		}
+	};
+}
 
 export default defineConfig({
 	// gsap's plugin entry points don't load as plain Node ESM; bundle it into the server build
@@ -17,7 +45,10 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// the page's CSS comes in the HTML: as separate files it waited for the line behind the
+			// scripts, fonts and the hero's picture, and nothing could be drawn until it arrived
+			inlineStyleThreshold: 200_000
 		}),
 
 		paraglideVitePlugin({
@@ -36,6 +67,7 @@ export default defineConfig({
 				{ match: '/media/:path(.*)?', exclude: true }
 			]
 		}),
+		siteTextEdits(),
 		adminKit()
 	],
 	test: {

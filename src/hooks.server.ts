@@ -20,11 +20,18 @@ export const init: ServerInit = () => {
 	if (!building) startJobs();
 };
 
+/**
+ * Public pages don't ask for their scripts in the <head>: on a slow line forty-odd preloaded chunks
+ * took the bandwidth from the hero's picture and the fonts, and the page is whole (links, forms)
+ * before it hydrates. The dashboard is no use until it hydrates, so it keeps them.
+ */
 const handleParaglide: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request, locale }) => {
+		const scripts = event.url.pathname.startsWith('/dashboard');
 		return resolve(
 			{ ...event, request },
 			{
+				preload: ({ type }) => type === 'css' || (type === 'js' && scripts),
 				transformPageChunk: ({ html }) =>
 					html
 						.replace('%paraglide.lang%', locale)

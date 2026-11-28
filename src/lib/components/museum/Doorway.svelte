@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { setupGsap } from '#lib/gsap.js';
 	import { m } from '#lib/i18n.ts';
+	import { afterLoad } from '#lib/reveal.js';
 	import { awayWhenHidden } from './away.js';
 	import type { Snippet } from 'svelte';
 
@@ -15,8 +16,11 @@
 	let root: HTMLElement;
 
 	const doors = ['left', 'right'] as const;
+	/** The museum picture is several screens down: it is asked for once the page has loaded. */
+	let warm = $state(false);
 
 	onMount(() => {
+		const stopWarm = afterLoad(() => (warm = true));
 		const { gsap } = setupGsap();
 
 		const ctx = gsap.context(() => {
@@ -238,11 +242,19 @@
 			});
 		}, root);
 
-		return () => ctx.revert();
+		return () => {
+			stopWarm();
+			ctx.revert();
+		};
 	});
 </script>
 
-<section id="entrance" class="th" data-closing={closing ? '' : undefined} bind:this={root}>
+<section
+	id="entrance"
+	class={['th', { warm }]}
+	data-closing={closing ? '' : undefined}
+	bind:this={root}
+>
 	<div class="th-pin">
 		<div class="th-stage">
 			{#if closing}
@@ -250,8 +262,14 @@
 				<div class="th-view" aria-hidden="true">
 					<div class="th-shot">
 						<picture>
-							<source srcset="/hero/museum.webp" type="image/webp" />
-							<img src="/hero/museum.jpg" alt="" width="2400" height="1348" decoding="async" />
+							<source srcset={warm ? '/hero/museum.webp' : undefined} type="image/webp" />
+							<img
+								src={warm ? '/hero/museum.jpg' : undefined}
+								alt=""
+								width="2400"
+								height="1348"
+								decoding="async"
+							/>
 						</picture>
 						<div class="th-scrim"></div>
 					</div>
@@ -262,9 +280,9 @@
 					<div class="th-door" data-side={side}>
 						<div class="th-shot">
 							<picture>
-								<source srcset="/hero/museum.webp" type="image/webp" />
+								<source srcset={warm ? '/hero/museum.webp' : undefined} type="image/webp" />
 								<img
-									src="/hero/museum.jpg"
+									src={warm ? '/hero/museum.jpg' : undefined}
 									alt=""
 									width="2400"
 									height="1348"
@@ -476,8 +494,11 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: url('/hero/museum.webp') 62% 0% / cover no-repeat;
+		background: 62% 0% / cover no-repeat;
 		transform: translateY(calc(var(--drop) - 100%)) scaleY(-1);
+	}
+	.warm .th-shot::before {
+		background-image: url('/hero/museum.webp');
 	}
 	.th-shot picture {
 		position: absolute;

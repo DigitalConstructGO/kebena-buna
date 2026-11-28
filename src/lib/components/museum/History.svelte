@@ -134,7 +134,7 @@
 								<img
 									src={c.image.src}
 									alt=""
-									loading={i < 2 ? 'eager' : 'lazy'}
+									loading={i === 0 ? 'eager' : 'lazy'}
 									decoding="async"
 									onerror={() => (broken[c.id] = true)}
 								/>
@@ -202,7 +202,7 @@
 								class="inline-img"
 								src={c.image.src}
 								alt={c.image.alt}
-								loading="lazy"
+								loading={i === 0 ? 'eager' : 'lazy'}
 								decoding="async"
 							/>
 						{/if}

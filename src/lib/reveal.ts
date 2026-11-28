@@ -21,6 +21,21 @@ export function whenIdle(setup: () => (() => void) | void) {
 }
 
 /**
+ * Run `fn` once the page has loaded and the main thread is idle: for pictures that are not on
+ * the first screen, so they never take the line from the ones that are. Returns a cancel.
+ */
+export function afterLoad(fn: () => void) {
+	let stopIdle: (() => void) | undefined;
+	const go = () => (stopIdle = whenIdle(() => void fn()));
+	if (document.readyState === 'complete') go();
+	else window.addEventListener('load', go, { once: true });
+	return () => {
+		window.removeEventListener('load', go);
+		stopIdle?.();
+	};
+}
+
+/**
  * Fade-and-rise every `[data-reveal]` element inside `root` as it scrolls into view.
  * One batched ScrollTrigger per section (cheap), plays once, transform/opacity only.
  * Returns the cleanup for onMount.

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { setupGsap } from '#lib/gsap.js';
-	import { whenIdle } from '#lib/reveal.js';
+	import { afterLoad } from '#lib/reveal.js';
 	import type { EntranceContent } from '#lib/content/museum.js';
 
 	/** The pinned hero this sheet slides over; it sinks back and dims as it is covered. */
@@ -25,14 +25,7 @@
 	let photoReady = $state(false);
 
 	onMount(() => {
-		let stopIdle: (() => void) | undefined;
-		const fetchPhoto = () => (stopIdle = whenIdle(() => void (photoReady = true)));
-		if (document.readyState === 'complete') fetchPhoto();
-		else window.addEventListener('load', fetchPhoto, { once: true });
-		const cancelPhoto = () => {
-			window.removeEventListener('load', fetchPhoto);
-			stopIdle?.();
-		};
+		const cancelPhoto = afterLoad(() => (photoReady = true));
 		const { gsap } = setupGsap();
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return cancelPhoto;
 

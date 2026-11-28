@@ -46,6 +46,8 @@ export type StageGL = {
 	view: [number, number];
 	/** The pointer over the hero (css px), for the steam to move away from. */
 	pointer: [number, number];
+	/** Looks for the clips' posters again: the later scenes' are only put on once the page has loaded. */
+	posters(): void;
 	destroy(): void;
 };
 
@@ -341,6 +343,14 @@ export function createStageGL(
 		preserveDrawingBuffer: false
 	});
 	if (!gl) return null;
+	// WebGL drawn by the CPU (no GPU, or one the browser blocks): every frame of the shader is then
+	// a long task on the main thread, and the clip-paths are the cheaper way to show the same story
+	const info = gl.getExtension('WEBGL_debug_renderer_info');
+	const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+	if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) {
+		gl.getExtension('WEBGL_lose_context')?.loseContext();
+		return null;
+	}
 
 	const compile = (type: number, src: string) => {
 		const sh = gl.createShader(type)!;
@@ -432,19 +442,20 @@ export function createStageGL(
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 		return tex;
 	};
+	// the poster is the clip's CSS background: the wide cut, or the square one on portrait screens
+	const posterOf = (v: HTMLVideoElement) => {
+		const url = /url\(["']?([^"')]+)/.exec(getComputedStyle(v).backgroundImage)?.[1];
+		if (!url) return undefined;
+		const poster = new Image();
+		poster.src = url;
+		return poster;
+	};
 	const slots: Slot[] = videos.map((v) => {
 		const tex = texture();
-		// the poster is the clip's CSS background: the wide cut, or the square one on portrait screens
-		const url = /url\(["']?([^"')]+)/.exec(getComputedStyle(v).backgroundImage)?.[1];
-		let poster: HTMLImageElement | undefined;
-		if (url) {
-			poster = new Image();
-			poster.src = url;
-		}
 		return {
 			v,
 			tex,
-			poster,
+			poster: posterOf(v),
 			has: null,
 			w: 0,
 			h: 0,
@@ -477,13 +488,15 @@ export function createStageGL(
 		id = v.requestVideoFrameCallback(on);
 		return () => v.cancelVideoFrameCallback?.(id);
 	});
-	const marks = slots.map((s) => {
-		const mark = () => (s.fresh = 3);
-		for (const ev of ['seeked', 'loadeddata', 'playing']) s.v.addEventListener(ev, mark);
+	const decoded = (s: Slot, mark: () => void) =>
 		void s.poster
 			?.decode()
 			.then(mark)
 			.catch(() => {});
+	const marks = slots.map((s) => {
+		const mark = () => (s.fresh = 3);
+		for (const ev of ['seeked', 'loadeddata', 'playing']) s.v.addEventListener(ev, mark);
+		decoded(s, mark);
 		return mark;
 	});
 
@@ -650,6 +663,13 @@ export function createStageGL(
 		},
 		view,
 		pointer,
+		posters() {
+			slots.forEach((s, i) => {
+				if (s.poster) return;
+				s.poster = posterOf(s.v);
+				decoded(s, marks[i]);
+			});
+		},
 		render(a, pour, looks, { lens = 0, steam = 0 } = {}) {
 			if (!ok) return;
 			const resized = measure();
