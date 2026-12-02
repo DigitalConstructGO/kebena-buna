@@ -2,6 +2,8 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { money, pct, tr } from '#lib/format.ts';
 	import Field from '#lib/site/Field.svelte';
 	import Trap from '#lib/site/Trap.svelte';
@@ -69,6 +71,7 @@
 		<h1 class="title">{m.member_title()}</h1>
 		<p class="lede">{m.member_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.member_head_photo, '')} />
 
 	{#if !data.plans.length}
 		<p class="section notice">{m.member_none()}</p>
@@ -216,7 +219,7 @@
 						? m.site_pay_transfer_next()
 						: m.member_pay_note()}
 				</p>
-				{#if plan}
+				{#if data.discountsOn && plan}
 					<DiscountCode
 						bind:value={$form.discountCode}
 						bind:rule

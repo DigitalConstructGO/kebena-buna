@@ -4,6 +4,8 @@
 	import SelectComp from '@nahu/admin-kit/formComponents/SelectComp.svelte';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { money, tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 
@@ -35,6 +37,7 @@
 		<p class="label">{m.cart_label()}</p>
 		<h1 class="title">{m.cart_title()}</h1>
 	</header>
+	<HeadPicture src={picture(m.cart_head_photo, '')} />
 
 	{#if !data.lines.length && !data.bundles.length}
 		<div class="section card empty">

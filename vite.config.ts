@@ -7,6 +7,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { adminKit } from '@nahu/admin-kit/vite';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
+import { siteTextWhere } from './scripts/siteTextWhere.ts';
 
 /**
  * Each compiled message asks `#lib/siteTextEdits.ts` for the dashboard's edit before giving its
@@ -24,11 +25,11 @@ function siteTextEdits(): Plugin {
 			const head = `export const ${key} =`;
 			if (code.split(head).length !== 2) this.error(`site text: no single "${head}" in ${id}`);
 			return (
-				`import { edited as __edited } from ${JSON.stringify(edits)};\n` +
+				`import { edited as __edited, said as __said } from ${JSON.stringify(edits)};\n` +
 				code.replace(head, `const __written_${key} =`) +
-				`\nexport const ${key} = (inputs = {}, options = {}) =>` +
+				`\nexport const ${key} = (inputs = {}, options = {}) => __said(${JSON.stringify(key)},` +
 				` __edited(${JSON.stringify(key)}, inputs, options.locale ?? getLocale()) ??` +
-				` __written_${key}(inputs, options);\n`
+				` __written_${key}(inputs, options));\n`
 			);
 		}
 	};
@@ -68,6 +69,7 @@ export default defineConfig({
 			]
 		}),
 		siteTextEdits(),
+		siteTextWhere(),
 		adminKit()
 	],
 	test: {

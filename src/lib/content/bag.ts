@@ -1,5 +1,6 @@
 import { m } from '#lib/i18n.ts';
 import { picture } from './picture.ts';
+import { email, phone } from './contact.ts';
 
 /** The Kebena Coffee bag. The notes are read off the printed 250 g bag; the larger sizes are placeholders. */
 export type BagSize = {
@@ -12,6 +13,9 @@ export type BagSize = {
 	scale: number;
 };
 
+/** The bag's photo: the coffee bag on the home page, and any product or set without its own. */
+export const bagPhoto = () => picture(m.museum_bag_photo, '/hero/bag-front.jpg');
+
 /** The bag's copy, read in the visitor's language; call it while rendering. */
 export function bagContent() {
 	return {
@@ -19,7 +23,7 @@ export function bagContent() {
 		title: m.museum_bag_title(),
 		text: m.museum_bag_text(),
 		photo: {
-			src: picture(m.museum_bag_photo, '/hero/bag-front.jpg'),
+			src: bagPhoto(),
 			alt: m.museum_bag_photo_alt(),
 			width: 452,
 			height: 632
@@ -32,21 +36,21 @@ export function bagContent() {
 		sizes: [
 			{
 				id: '250',
-				weight: '250 g',
+				weight: m.museum_bag_size_250_weight(),
 				name: m.museum_bag_size_250_name(),
 				text: m.museum_bag_size_250_text(),
 				scale: 0.76
 			},
 			{
 				id: '500',
-				weight: '500 g',
+				weight: m.museum_bag_size_500_weight(),
 				name: m.museum_bag_size_500_name(),
 				text: m.museum_bag_size_500_text(),
 				scale: 0.88
 			},
 			{
 				id: '1000',
-				weight: '1 kg',
+				weight: m.museum_bag_size_1000_weight(),
 				name: m.museum_bag_size_1000_name(),
 				text: m.museum_bag_size_1000_text(),
 				scale: 1
@@ -54,6 +58,6 @@ export function bagContent() {
 		] satisfies BagSize[],
 		order: { label: m.museum_bag_order(), all: m.museum_bag_order_all() },
 		visit: { label: m.museum_bag_visit(), href: '#visit' },
-		contact: { email: 'info@kebenageneraltrading.com', phone: '+251 912 605 824' }
+		contact: { email: email(), phone: phone() }
 	};
 }

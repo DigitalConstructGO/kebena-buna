@@ -7,6 +7,9 @@
 	import type { ShelfProduct } from '#lib/site/shop/types.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
+	import { bagPhoto } from '#lib/content/bag.ts';
 	import { money, tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 
@@ -26,8 +29,8 @@
 		current ? [] : data.products.filter((p) => !data.categories.some((c) => c.id === p.categoryId))
 	);
 
-	/** The Kebena bag every coffee is sold in: its printed front. */
-	const BAG = '/hero/bag-front.jpg';
+	/** The Kebena bag every coffee is sold in: its printed front (Site text can swap it). */
+	const BAG = $derived(bagPhoto());
 	/** A coffee stands on the shelf in its smallest bag. */
 	const smallest = (p: ShelfProduct) => {
 		const v = p.variants[0];
@@ -48,6 +51,7 @@
 		<h1 class="title">{m.shop_title()}</h1>
 		<p class="lede">{m.shop_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.shop_head_photo, '')} />
 
 	{#if data.categories.length > 1}
 		<nav class="section chips" aria-label={m.shop_categories()}>

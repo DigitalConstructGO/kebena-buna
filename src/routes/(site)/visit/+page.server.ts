@@ -8,6 +8,7 @@ import { db } from '#lib/server/db/index.ts';
 import { visitDay, visitSlot } from '#lib/server/db/schema.ts';
 import { floodRefused, isTrapped, paymentsOn } from '#lib/server/site.ts';
 import { transfersOn } from '#lib/server/transfers.ts';
+import { discountsOn } from '#lib/server/discounts.ts';
 import {
 	activeAudiences,
 	afterOrder,
@@ -131,7 +132,8 @@ export const load: PageServerLoad = async ({ url }) => {
 		slots,
 		types: onSale,
 		paymentsOn: paymentsOn(),
-		transfersOn: await transfersOn()
+		transfersOn: await transfersOn(),
+		discountsOn: await discountsOn('ticket')
 	};
 };
 

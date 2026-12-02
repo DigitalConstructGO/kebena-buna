@@ -27,6 +27,6 @@
 	<main>
 		{@render children()}
 	</main>
-	<SiteFooter content={footerContent(pages)} />
+	<SiteFooter content={footerContent(pages, { quiz: Boolean(data.quizOpen) })} />
 	{#if data.chatOn}<ChatWidget />{/if}
 </div>

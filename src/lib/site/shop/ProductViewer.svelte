@@ -8,6 +8,8 @@
 	import { enhance } from '$app/forms';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import { recordAttr } from '#lib/site/siteRecords.ts';
+	import { bagPhoto } from '#lib/content/bag.ts';
 	import { money, tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 	import Pouch from '#lib/components/museum/Pouch.svelte';
@@ -15,8 +17,8 @@
 	import Sheet from '#lib/site/shelf/Sheet.svelte';
 	import type { ShelfProduct } from './types.ts';
 
-	/** The Kebena bag every coffee is sold in: its printed front. */
-	const BAG = '/hero/bag-front.jpg';
+	/** The Kebena bag every coffee is sold in: its printed front (Site text can swap it). */
+	const BAG = $derived(bagPhoto());
 
 	const locale = $derived(getLocale());
 
@@ -116,7 +118,7 @@
 				<p class="drag" aria-hidden="true">{m.shop_drag()}</p>
 			</div>
 		{:else}
-			<div class="photo">
+			<div class="photo" data-kc-record={recordAttr('product', held.slug)}>
 				<img src={held.image} alt="" width="480" height="480" />
 			</div>
 		{/if}

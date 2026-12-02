@@ -196,7 +196,8 @@ html:has(.museum) {
 
 .museum {
 	font-family: var(--font-sans);
-	color: var(--color-mist-700);
+	/* the theme's ink, never a fixed palette colour: text that inherits it follows light and dark */
+	color: var(--ink);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }

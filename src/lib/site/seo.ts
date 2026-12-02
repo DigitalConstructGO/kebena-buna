@@ -2,6 +2,6 @@
  * The public site's address, for canonical links, language alternates, the sitemap and sharing
  * cards. Prerendered pages are built without a request, so this cannot come from the URL.
  *
- * Still the design's preview deployment: set it to the production domain before launch.
+ * The production domain. Change it here if the site moves.
  */
-export const SITE_URL = 'https://kebena-buna.vercel.app';
+export const SITE_URL = 'https://kebenacoffee.com';

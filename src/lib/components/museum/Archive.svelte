@@ -32,12 +32,22 @@
 		<ul class="notes">
 			{#each content.notes as n (n.id)}
 				<li data-reveal>
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- note links come from content -->
-					<a class="note" href={n.href}>
-						<time datetime={n.date}>{dateFmt.format(new Date(n.date))}</time>
-						<h3>{n.title}</h3>
-						<span class="more">{content.more} <span class="arrow" aria-hidden="true">→</span></span>
-					</a>
+					{#if n.href}
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- note links come from content -->
+						<a class="note" href={n.href}>
+							<time datetime={n.date}>{dateFmt.format(new Date(n.date))}</time>
+							<h3>{n.title}</h3>
+							<span class="more">
+								{content.more} <span class="arrow" aria-hidden="true">→</span>
+							</span>
+						</a>
+					{:else}
+						<!-- no page of its own yet (Site text): the note is read here, with nothing to open -->
+						<div class="note">
+							<time datetime={n.date}>{dateFmt.format(new Date(n.date))}</time>
+							<h3>{n.title}</h3>
+						</div>
+					{/if}
 				</li>
 			{/each}
 		</ul>
@@ -83,7 +93,7 @@
 		text-decoration: none;
 		transition: border-color 0.25s;
 	}
-	.note:hover {
+	a.note:hover {
 		border-color: var(--color-leaf-400);
 	}
 	.note:focus-visible {

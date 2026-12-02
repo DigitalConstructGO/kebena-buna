@@ -49,6 +49,7 @@
 		slots,
 		paymentsOn,
 		transfersOn = false,
+		discountsOn = false,
 		itemType = 'ticket',
 		heading,
 		action
@@ -62,6 +63,8 @@
 		paymentsOn: boolean;
 		/** Bank accounts are listed, so a transfer can be chosen. */
 		transfersOn?: boolean;
+		/** A discount code could apply here, so the code box shows. */
+		discountsOn?: boolean;
 		/** What the lines are sold as, for the codes that apply only to some: entry or an event. */
 		itemType?: 'ticket' | 'event_ticket';
 		heading?: string;
@@ -258,7 +261,7 @@
 		{:else}
 			<p class="muted">{m.visit_nothing()}</p>
 		{/if}
-		{#if gross > 0}
+		{#if discountsOn && gross > 0}
 			<DiscountCode
 				bind:value={$form.discountCode}
 				bind:rule

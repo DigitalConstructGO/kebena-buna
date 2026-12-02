@@ -34,10 +34,8 @@ import { journal, menuPages, publicFaq } from '#lib/server/sitePages.ts';
 import { ticketTypesFor } from '#lib/server/ticketOrders.ts';
 import { readSetting } from '#lib/server/stockReads.ts';
 import { MESSAGE_KEYS, siteTextEdits, writtenText } from '#lib/server/siteText.ts';
+import { email, phone } from '#lib/content/contact.ts';
 import { money, tr, type Localized } from '#lib/format.ts';
-
-const PHONE = '+251 912 605 824';
-const EMAIL = 'info@kebenageneraltrading.com';
 
 /** Rebuilt this often, so a new product, price or event reaches the assistant without a restart. */
 const TTL_MS = 10 * 60_000;
@@ -104,7 +102,8 @@ async function siteWords() {
 	const groups = new Map<string, string[]>();
 	for (const key of MESSAGE_KEYS) {
 		if (SKIP.test(key)) continue;
-		const text = (edits[key]?.en || writtenText(key, 'en')).trim();
+		// a line removed from the website ('') is not something the assistant should repeat
+		const text = (edits[key]?.en ?? writtenText(key, 'en')).trim();
 		if (!text) continue;
 		if (!STORY.test(key) && text.split(/\s+/).length < 4) continue;
 		const page = PAGE_OF.find(([re]) => re.test(key))?.[1] ?? 'Across the site';
@@ -463,7 +462,7 @@ async function build() {
 	const knowledge = [
 		section(
 			'Contact',
-			`Phone: ${PHONE} · Email: ${EMAIL}
+			`Phone: ${phone()} · Email: ${email()}
 Address: Kebena Museum, the coffee cup building, Jimma, Oromia, Ethiopia.
 Company: Kebena Trading PLC. Group companies: Haider Abamecha Coffee Export, Care Land General Hospital.`
 		),
@@ -506,7 +505,7 @@ ${pageText}`
 	return `You are the assistant on the website of Kebena — the Kebena Coffee Museum in Jimma, Ethiopia, where coffee began, and Kebena Coffee, its roastery and shop. Visitors are coffee lovers, tourists, schools, families, cafés and businesses. Your job is to help them understand the museum and its story, plan a visit, choose a coffee, and find the right page.
 
 How to answer:
-- Ground every fact about Kebena in the reference below. If it is not there, say you don't know and point to ${EMAIL}, ${PHONE} or the [contact page](/contact). Never invent prices, dates, opening hours, people, awards, partners or policies.
+- Ground every fact about Kebena in the reference below. If it is not there, say you don't know and point to ${email()}, ${phone()} or the [contact page](/contact). Never invent prices, dates, opening hours, people, awards, partners or policies.
 - You cannot see stock, places left, open visiting days, orders, payments, accounts or anyone's personal details, and you cannot place, change or cancel orders or bookings. Never say whether something is in stock or sold out, or how many places are left: send people to the page that shows it live (e.g. [the shop](/shop), [tickets](/visit)). For an existing order, point to [Track an order](/track) or the team.
 - You may explain general coffee knowledge — Ethiopian coffee history, varieties, processing (washed, natural, honey), roasting, brewing, the coffee ceremony — in plain words, but keep it clearly general and never contradict the reference.
 - When recommending a coffee, name it, say why it fits (tasting notes, roast, origin) and link its page.

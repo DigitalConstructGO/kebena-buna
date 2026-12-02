@@ -6,10 +6,10 @@ The site is published in English, Amharic, Afaan Oromoo, Arabic, Italian and Fre
 
 ## Pages
 
-- [Museum home](https://kebena-buna.vercel.app/): the entrance, floor plan, the pour from cherry to cup, the farms, the collection, origins, people, archive and visit
-- [History](https://kebena-buna.vercel.app/history): the history and origin of coffee, and the Jimma tradition
-- [Kingdoms](https://kebena-buna.vercel.app/kingdoms): five kingdoms between the Gibe and the Gojeb
+- [Museum home](https://kebenacoffee.com/): the entrance, floor plan, the pour from cherry to cup, the farms, the collection, origins, people, archive and visit
+- [History](https://kebenacoffee.com/history): the history and origin of coffee, and the Jimma tradition
+- [Kingdoms](https://kebenacoffee.com/kingdoms): five kingdoms between the Gibe and the Gojeb
 
 ## Optional
 
-- [Sitemap](https://kebena-buna.vercel.app/sitemap.xml)
+- [Sitemap](https://kebenacoffee.com/sitemap.xml)

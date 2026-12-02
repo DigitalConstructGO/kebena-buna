@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import { recordAttr } from '#lib/site/siteRecords.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { money, tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 	import { pictureOf } from '#lib/site/visit/pictures.ts';
@@ -61,6 +64,7 @@
 		<h1 class="title">{m.events_title()}</h1>
 		<p class="lede">{m.events_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.events_head_photo, '')} />
 
 	<section class="section">
 		{#if data.events.length}
@@ -93,7 +97,7 @@
 	onclose={() => (held = undefined)}
 >
 	{#if held}
-		<div class="photo">
+		<div class="photo" data-kc-record={recordAttr('event', held.slug)}>
 			<img src={pictureOf(held.image, 'event')} alt="" width="480" height="480" />
 		</div>
 		<div class="about">

@@ -5,6 +5,7 @@
 	import { renderMarkdown } from '#lib/chat/markdown.ts';
 	import { deLocalizeHref, getLocale, localizeHref } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import { email } from '#lib/content/contact.ts';
 
 	/**
 	 * The site assistant: a button in the corner of every public page that opens a chat with
@@ -15,7 +16,6 @@
 	type Message = { role: 'user' | 'model'; text: string };
 
 	const STORE = 'kebena-chat';
-	const EMAIL = 'info@kebenageneraltrading.com';
 	const suggestions = [
 		m.chat_suggest_see,
 		m.chat_suggest_tickets,
@@ -211,7 +211,7 @@
 						/><path d="M12 3c-1.6 3-1.6 6 0 9s1.6 6 0 9" />
 					</svg>
 				</span>
-				<div class="title">
+				<div class="heading">
 					<strong>{m.chat_title()}</strong>
 					<span>{m.chat_subtitle()}</span>
 				</div>
@@ -254,10 +254,10 @@
 				{/each}
 
 				{#if failed}
-					<div class="error" role="alert">
+					<div class="failed" role="alert">
 						<p>{failed}</p>
 						<button onclick={retry}>{m.chat_retry()}</button>
-						<span>{m.chat_or_contact()} <a href="mailto:{EMAIL}">{EMAIL}</a></span>
+						<span>{m.chat_or_contact()} <a href="mailto:{email()}">{email()}</a></span>
 					</div>
 				{/if}
 
@@ -324,7 +324,7 @@
 					d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"
 				/><path d="M8.5 9.5h7M8.5 12.5h4" />
 			</svg>
-			<span class="label">{m.chat_title()}</span>
+			<span class="launcher-text">{m.chat_title()}</span>
 		{/if}
 	</button>
 </div>
@@ -476,21 +476,21 @@
 		height: 18px;
 	}
 
-	.title {
+	.heading {
 		display: grid;
 		flex: 1;
 		min-width: 0;
 		line-height: 1.2;
 	}
 
-	.title strong {
+	.heading strong {
 		font-family: var(--font-display);
 		font-size: 19px;
 		font-weight: 600;
 		letter-spacing: -0.01em;
 	}
 
-	.title span {
+	.heading span {
 		font-size: 12px;
 		color: rgb(248 231 204 / 0.7);
 	}
@@ -576,7 +576,7 @@
 	}
 
 	.md :global(a),
-	.error a {
+	.failed a {
 		color: var(--accent-ink);
 		font-weight: 500;
 		text-decoration: underline;
@@ -585,7 +585,7 @@
 	}
 
 	.md :global(a:hover),
-	.error a:hover {
+	.failed a:hover {
 		text-decoration-color: currentColor;
 	}
 
@@ -646,7 +646,7 @@
 		background: var(--accent-area);
 	}
 
-	.error {
+	.failed {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -658,17 +658,17 @@
 		border: 1px solid rgb(148 86 31 / 0.3);
 	}
 
-	.error p {
+	.failed p {
 		flex-basis: 100%;
 	}
 
-	.error button {
+	.failed button {
 		font-weight: 600;
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
 
-	.error span {
+	.failed span {
 		color: var(--ink-soft);
 	}
 
@@ -781,7 +781,7 @@
 		}
 
 		/* icon only, but still named for screen readers */
-		.launcher .label {
+		.launcher-text {
 			position: absolute;
 			width: 1px;
 			height: 1px;

@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
+		"build": "vite build && tar -czvf build.tar.gz build/",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -28,7 +28,11 @@
 		"verify:build": "tsx scripts/verify-build.ts",
 		"release:check": "bash scripts/release-check.sh",
 		"deploy": "bash scripts/deploy.sh",
-		"db:migrate:remote": "bash scripts/migrate-remote.sh"
+		"package:cpanel": "bash scripts/package-cpanel.sh",
+		"db:migrate:remote": "bash scripts/migrate-remote.sh",
+		"help:serve": "tsx e2e/help/serve.ts",
+		"help:capture": "vite build && playwright test -c playwright.help.config.ts && npm run help:build",
+		"help:build": "tsx e2e/help/build.ts --pdf"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -43,6 +47,7 @@
 		"@fontsource/noto-naskh-arabic": "^5.3.0",
 		"@fontsource/noto-sans-ethiopic": "^5.3.0",
 		"@inlang/paraglide-js": "^3.2.2",
+		"@nahu/admin-kit": "file:../admin-kit",
 		"@playwright/test": "^1.65.1",
 		"@sveltejs/adapter-node": "^6.0.2",
 		"@sveltejs/kit": "^3.2.0",
@@ -77,8 +82,5 @@
 		"vite": "^8.3.8",
 		"vitest": "^5.1.0",
 		"vitest-browser-svelte": "^3.1.0"
-	},
-	"dependencies": {
-		"@nahu/admin-kit": "file:../admin-kit"
 	}
 }

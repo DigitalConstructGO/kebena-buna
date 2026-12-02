@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 
@@ -36,6 +38,7 @@
 		<h1 class="title">{m.journal_title()}</h1>
 		<p class="lede">{m.journal_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.journal_head_photo, '')} />
 
 	{#if data.categories.length > 1}
 		<nav class="section chips" aria-label={m.shop_categories()}>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { getFlash } from 'sveltekit-flash-message';
 	import { toast } from 'svelte-sonner';
@@ -9,9 +9,10 @@
 	// the body font, preloaded so the first paint uses it instead of swapping a moment later
 	import interLatin from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 	import { SITE_URL } from '#lib/site/seo.ts';
-	import { m, setSiteText } from '#lib/i18n.ts';
+	import { m, recordShownText, setSiteText } from '#lib/i18n.ts';
+	import { mayEditText } from '#lib/site/textEditor.ts';
+	import { picture } from '#lib/content/picture.ts';
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -20,6 +21,13 @@
 	// refreshed when a save invalidates the layout.
 	setSiteText(untrack(() => data.siteText));
 	$effect.pre(() => setSiteText(data.siteText));
+
+	// Staff who can edit those words get an "Edit text" button on the public pages. What each
+	// message says is kept from the first render on, so a click can be traced to its line; the
+	// button's code is fetched only for them.
+	if (mayEditText()) recordShownText();
+	let textEditor = $state(false);
+	onMount(() => (textEditor = mayEditText()));
 
 	// Orders, receipts and Chapa are dated in the Gregorian calendar; every kit date input can still
 	// be switched to the Ethiopian one by the person using it.
@@ -54,9 +62,9 @@
 </script>
 
 <svelte:head>
-	<!-- the bean from the nav; the PNGs are for browsers without SVG icons and iOS home screens -->
+	<!-- the logo's emblem, as in the nav; favicon.ico (16–48px) is there for anything that asks for it -->
+	<link rel="icon" href="/favicon.ico" sizes="any" />
 	<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-	<link rel="icon" href={favicon} type="image/svg+xml" />
 	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	{#if isPublic}
 		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
@@ -72,7 +80,11 @@
 		<meta property="og:site_name" content={m.site_og_site_name()} />
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content={SITE_URL + page.url.pathname} />
-		<meta property="og:image" content={SITE_URL + '/hero/museum.webp'} />
+		<!-- the picture a shared link shows; a full https address is used as it is -->
+		<meta
+			property="og:image"
+			content={new URL(picture(m.site_share_photo, '/hero/museum.webp'), SITE_URL).href}
+		/>
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="theme-color" content="#232d25" />
 	{/if}
@@ -86,6 +98,12 @@
 />
 
 {@render children()}
+
+{#if textEditor && isPublic}
+	{#await import('#lib/site/TextEditMode.svelte') then { default: TextEditMode }}
+		<TextEditMode />
+	{/await}
+{/if}
 
 <div style="display:none">
 	{#each locales as locale (locale)}

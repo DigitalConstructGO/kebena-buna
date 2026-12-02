@@ -331,7 +331,7 @@
 											onerror={() => (broken[h.id] = true)}
 										/>
 									{/if}
-									<span class="chip">Hall {pad(i + 1)}</span>
+									<span class="chip">{m.home_halls_chip({ n: pad(i + 1) })}</span>
 									<!-- the keyboard's way to what a press anywhere on the card does -->
 									<button
 										type="button"
@@ -456,7 +456,7 @@
 								decoding="async"
 							/>
 						{/if}
-						<span class="chip">Hall {pad(lifted.i + 1)}</span>
+						<span class="chip">{m.home_halls_chip({ n: pad(lifted.i + 1) })}</span>
 					</div>
 					<div class="tibeb" aria-hidden="true"></div>
 					<div class="big-body">

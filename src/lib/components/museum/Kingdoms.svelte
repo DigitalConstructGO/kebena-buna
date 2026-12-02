@@ -228,6 +228,10 @@
 
 						<p class="summary reveal">{k.summary}</p>
 
+						{#if k.photo}
+							<img class="k-photo reveal" src={k.photo} alt="" loading="lazy" decoding="async" />
+						{/if}
+
 						{#if k.capital || k.borders.length}
 							<dl class="facts reveal">
 								{#if k.capital}
@@ -548,6 +552,15 @@
 		line-height: 1.6;
 		color: var(--ink);
 		text-wrap: pretty;
+	}
+	.k-photo {
+		display: block;
+		width: 100%;
+		aspect-ratio: 3 / 2;
+		object-fit: cover;
+		margin: 0 0 20px;
+		border-radius: 14px;
+		background: var(--paper-soft);
 	}
 	.facts {
 		display: grid;

@@ -10,6 +10,7 @@ const PAGES = [
 	'/kingdoms',
 	'/visit',
 	'/experiences',
+	'/virtual-tour',
 	'/events',
 	'/shop',
 	'/membership',

@@ -14,6 +14,7 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Cookies } from '@sveltejs/kit';
 import { z } from 'zod/v4';
 import { publicFileUrl } from '@nahu/admin-kit/files';
+import { bagPhoto } from '#lib/content/bag.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
 	bagSize,
@@ -30,6 +31,7 @@ import type { Localized } from '#lib/server/db/fields.ts';
 import { LANGS } from '#lib/languages.ts';
 import { tr } from '#lib/format.ts';
 import { BundleRefused, priceBundle } from '#lib/server/bundles.ts';
+import { fromPriceOf } from '#lib/server/catalog.ts';
 
 const COOKIE = 'kb-cart';
 const BUNDLE_COOKIE = 'kb-bundles';
@@ -167,7 +169,7 @@ export const tracksStock = (p: { kind: string; fulfilment: string }) =>
  * design's photos as uploads (`scripts/seed/productImages.ts`).
  */
 export function productImageUrl(p: { image: string | null }) {
-	return p.image ? publicFileUrl(p.image) : '/hero/bag-front.jpg';
+	return p.image ? publicFileUrl(p.image) : bagPhoto();
 }
 
 /** Products a visitor may buy: published, switched on, not deleted, and not for members only. */
@@ -177,6 +179,16 @@ export const onSale = and(
 	isNull(product.deletedAt),
 	eq(product.isMemberOnly, false)
 );
+
+/** Whether the shop has a product to show: one on sale with a price, as the shop lists them. */
+export async function shopHasProducts() {
+	const [row] = await db
+		.select({ id: product.id })
+		.from(product)
+		.where(and(onSale, sql`${fromPriceOf} is not null`))
+		.limit(1);
+	return Boolean(row);
+}
 
 /** `{ en: 'Washed Limu — 250 g · Light · Gift box', am: … }`: what the order line will say. */
 function describe(parts: (Localized | string | null | undefined)[]): Localized {
@@ -391,7 +403,7 @@ export async function priceBundles(entries: BundleEntry[]) {
 			bundleId: b.id,
 			slug: b.slug,
 			name: b.name,
-			image: b.image ? publicFileUrl(b.image) : '/hero/bag-front.jpg',
+			image: b.image ? publicFileUrl(b.image) : bagPhoto(),
 			stacksWithDiscounts: b.stacksWithDiscounts,
 			quantity,
 			max,

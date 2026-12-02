@@ -12,6 +12,7 @@
 		"prettier.config.js",
 		"eslint.config.js",
 		"playwright.config.ts",
+		"playwright.help.config.ts",
 		"drizzle.config.ts"
 	]
 }

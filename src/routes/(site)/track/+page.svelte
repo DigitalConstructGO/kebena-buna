@@ -2,6 +2,8 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { page } from '$app/state';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import Field from '#lib/site/Field.svelte';
 
 	let { data } = $props();
@@ -18,6 +20,7 @@
 		<h1 class="title">{m.track_find_title()}</h1>
 		<p class="lede">{m.track_find_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.track_head_photo, '')} />
 	<form method="POST" class="section form card" style:max-width="560px" use:enhance>
 		<div class="fields">
 			<Field

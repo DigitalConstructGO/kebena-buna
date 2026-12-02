@@ -220,3 +220,10 @@ export const sceneOptions = (): Promise<Option[]> =>
 		.from(s.tourScene)
 		.where(isNull(s.tourScene.deletedAt))
 		.orderBy(asc(s.tourScene.sortOrder));
+
+export const quizLevelOptions = (): Promise<Option[]> =>
+	db
+		.select({ value: s.quizLevel.id, name: enOf(s.quizLevel.name) })
+		.from(s.quizLevel)
+		.where(isNull(s.quizLevel.deletedAt))
+		.orderBy(asc(s.quizLevel.sortOrder), asc(s.quizLevel.id));

@@ -53,6 +53,8 @@ export type Kingdom = {
 	summary: string;
 	body: string[];
 	rulers: Ruler[];
+	/** Its picture, or '' for none: staff add one from Website › Site text (`kingdoms_<id>_photo`). */
+	photo: string;
 };
 
 export type KingdomsContent = {
@@ -225,6 +227,14 @@ function kingdomsContent(): KingdomsContent {
 				borders: k.borders.map((dir) => ({ dir, to: text(`${p}_border_${dir}`) })),
 				summary: text(`${p}_summary`),
 				body: paragraphs(`${p}_body`),
+				photo: picture(
+					(inputs, options) =>
+						(messages[`${p}_photo`] as Parameters<typeof picture>[0] | undefined)?.(
+							inputs,
+							options
+						) ?? '',
+					''
+				),
 				rulers: k.rulers.map((r) => {
 					const q = `${p}_ruler_${r.key}`;
 					return {
@@ -303,7 +313,8 @@ function stress(story: StoryContent, mode: Exclude<StoryMode, 'demo'>): StoryCon
 						borders: [],
 						summary: 'A small kingdom to the southeast of Jimma, conquered by Abba Gommol.',
 						body: [],
-						rulers: []
+						rulers: [],
+						photo: ''
 					}
 				]
 			}

@@ -32,7 +32,7 @@ import {
 import { transfersOn } from '#lib/server/transfers.ts';
 import { memberPerks } from '#lib/server/memberships.ts';
 import { completeFreeOrder } from '#lib/server/freeOrders.ts';
-import { DiscountRefused } from '#lib/server/discounts.ts';
+import { DiscountRefused, discountsOn } from '#lib/server/discounts.ts';
 import { checkoutSchema } from '#lib/schemas/checkout.ts';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { m } from '#lib/i18n.ts';
@@ -199,7 +199,8 @@ export const load: PageServerLoad = async ({ cookies }) => {
 			})),
 		areas,
 		paymentsOn: paymentsOn(),
-		transfersOn: await transfersOn()
+		transfersOn: await transfersOn(),
+		discountsOn: await discountsOn('product')
 	};
 };
 

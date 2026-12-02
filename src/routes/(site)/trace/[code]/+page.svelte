@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { formatDate, tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 
@@ -70,6 +72,7 @@
 				{tr(run.tastingNotes ?? '', locale)}
 			</p>{/if}
 	</header>
+	<HeadPicture src={picture(m.trace_head_photo, '')} />
 
 	<ol class="chain">
 		{#each data.stations as s, i (s.id)}

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import LogIn from '@lucide/svelte/icons/log-in';
-	import Coffee from '@lucide/svelte/icons/coffee';
 	import * as Card from '@nahu/admin-kit/components/ui/card/index.js';
 	import { Button } from '@nahu/admin-kit/components/ui/button/index.js';
 	import InputComp from '@nahu/admin-kit/formComponents/InputComp.svelte';
@@ -19,9 +18,7 @@
 
 <div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-4">
 	<div class="flex items-center gap-3">
-		<span class="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-			<Coffee class="size-6" />
-		</span>
+		<img src="/brand/kebena-mark.webp" alt="" width="52" height="48" />
 		<span class="leading-tight">
 			<span class="block text-lg font-semibold">Kebena Coffee</span>
 			<span class="block text-sm text-muted-foreground">Museum, roastery & shop</span>

@@ -3,6 +3,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { m } from '#lib/i18n.ts';
+	import { picture } from '#lib/content/picture.ts';
 	import Wayfinder from './Wayfinder.svelte';
 	import {
 		deLocalizeHref,
@@ -31,6 +32,8 @@
 				{ path: '/', hash: '#halls', label: m.site_footer_halls() },
 				{ path: '/history', label: m.site_nav_history() },
 				{ path: '/kingdoms', label: m.site_footer_kingdoms() },
+				{ path: '/virtual-tour', label: m.tour360_nav() },
+				...(page.data.quizOpen ? [{ path: '/quiz', label: m.quiz_nav() }] : []),
 				{ path: '/events', label: m.site_footer_events() }
 			]
 		},
@@ -235,15 +238,12 @@
 <header class={['nav', { tucked }]}>
 	<div class="lead">
 		<a class="brand pill" href={localizeHref('/')} aria-label={m.site_home_label()}>
-			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-				<ellipse cx="12" cy="12" rx="7" ry="10" fill="currentColor" transform="rotate(28 12 12)" />
-				<path
-					d="M9 4 C14 9 10 15 15 20"
-					stroke="var(--color-forest-900)"
-					stroke-width="1.6"
-					fill="none"
-				/>
-			</svg>
+			<img
+				src={picture(m.site_nav_logo_photo, '/brand/kebena-mark.webp')}
+				alt=""
+				width="34"
+				height="31"
+			/>
 			<span>{m.museum_nav_brand()}</span>
 		</a>
 		<a
@@ -330,7 +330,7 @@
 		</button>
 		<a class="order" href={localizeHref('/cart')}>
 			{m.site_nav_cart()}{#if cartCount}<span
-					class="count"
+					class="cart-count"
 					aria-label={m.site_cart_count({ count: cartCount })}
 				>
 					{cartCount}
@@ -447,6 +447,19 @@
 				</button>
 			</div>
 		</aside>
+
+		<p class="credit">
+			{m.site_powered_by()}
+			<a href="https://digitalconstruct.io" target="_blank" rel="noopener">
+				<img
+					src="/brand/digital-construct-on-dark.webp"
+					alt="Digital Construct"
+					width="79"
+					height="24"
+					loading="lazy"
+				/>
+			</a>
+		</p>
 	</div>
 </dialog>
 
@@ -669,7 +682,7 @@
 	.order:hover {
 		background: var(--color-lime-300);
 	}
-	.count {
+	.cart-count {
 		display: inline-grid;
 		place-items: center;
 		min-width: 20px;
@@ -885,6 +898,7 @@
 	}
 	.links a:focus-visible,
 	.plain a:focus-visible,
+	.credit a:focus-visible,
 	.chip:focus-visible,
 	.shut:focus-visible {
 		outline: 2px solid var(--color-lime-300);
@@ -967,6 +981,32 @@
 	.side .block:last-child {
 		align-self: end;
 		justify-self: end;
+	}
+	.credit {
+		grid-column: 1 / -1;
+		align-self: end;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 0;
+		padding-block-start: 16px;
+		border-block-start: 1px solid rgb(248 231 204 / 0.12);
+		font-size: 13px;
+		color: rgb(248 231 204 / 0.7);
+	}
+	.credit a {
+		display: inline-flex;
+		border-radius: 2px;
+		opacity: 0.85;
+		transition: opacity 0.2s;
+	}
+	.credit a:hover {
+		opacity: 1;
+	}
+	.credit img {
+		display: block;
+		block-size: 24px;
+		inline-size: auto;
 	}
 
 	@media (min-width: 1800px) {

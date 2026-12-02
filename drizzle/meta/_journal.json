@@ -29,6 +29,20 @@
       "when": 1795436122514,
       "tag": "0003_bank_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796137521508,
+      "tag": "0004_quiz",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796162689348,
+      "tag": "0005_quiz_claim_after",
+      "breakpoints": true
     }
   ]
 }

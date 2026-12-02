@@ -62,7 +62,11 @@
 				</dd>
 			</div>
 		</dl>
-		{#if e.description}<p class="desc">{tr(e.description, locale)}</p>{/if}
+		{#if e.description && tr(e.description, locale)}
+			<!-- Sanitised when saved in the dashboard (`sanitizeRichHtml`). -->
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			<div class="rich desc">{@html tr(e.description, locale)}</div>
+		{/if}
 	</div>
 
 	{#if e.visibility === 'members_only'}
@@ -95,6 +99,7 @@
 					declaration={data.audience.declaration}
 					paymentsOn={data.paymentsOn}
 					transfersOn={data.transfersOn}
+					discountsOn={data.discountsOn}
 					itemType="event_ticket"
 					heading={m.events_tickets()}
 					action="?/buy"
@@ -182,9 +187,9 @@
 	}
 	.desc {
 		max-width: 70ch;
-		margin: 0;
-		font-size: 1.1rem;
-		line-height: 1.6;
+	}
+	.desc > :global(:last-child) {
+		margin-bottom: 0;
 	}
 	.who {
 		margin-bottom: 24px;

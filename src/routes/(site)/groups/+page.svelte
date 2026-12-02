@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { superForm } from 'sveltekit-superforms';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import Field from '#lib/site/Field.svelte';
 	import Trap from '#lib/site/Trap.svelte';
 	import Consent from '#lib/site/Consent.svelte';
@@ -42,6 +44,7 @@
 		<h1 class="title">{m.groups_title()}</h1>
 		<p class="lede">{m.groups_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.groups_head_photo, '')} />
 
 	<ol class="section cards steps">
 		<li class="card">

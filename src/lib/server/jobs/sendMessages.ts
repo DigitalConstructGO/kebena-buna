@@ -1,20 +1,24 @@
 /**
  * The outbox sender: takes queued messages that are due, renders each from its template and
- * hands it to the provider — GeezSMS for texts (`SMS_KEY`), SMTP for email (`SMTP_URL`,
- * `SMTP_FROM`). `NOTIFY_DRY_RUN=true` renders and marks them sent without sending; the dev server
- * does that unless it is set to `false`, since the seed holds made-up phone numbers.
+ * hands it to the provider — GeezSMS for texts (`SMS_KEY`), SMTP for email (`#lib/server/mailer.ts`,
+ * in the branded frame of `#lib/server/email/layout.ts`).
+ * `NOTIFY_DRY_RUN=true` renders and marks them sent without sending; the dev server does that
+ * unless it is set to `false`, since the seed holds made-up phone numbers.
  *
  * A message is claimed (`queued` → `sending`) by a conditional update before it is sent, so two
  * servers never send the same one. A failure goes back in the queue with a growing wait, and is
  * `failed` after `MAX_ATTEMPTS`; staff can queue it again from Admin › Messages.
  */
 import { and, asc, desc, eq, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
-import nodemailer, { type Transporter } from 'nodemailer';
 import { dev } from '$app/env';
-import { NOTIFY_DRY_RUN, SMS_KEY, SMTP_FROM, SMTP_URL } from '$app/env/private';
+import { NOTIFY_DRY_RUN, SMS_KEY } from '$app/env/private';
 import { db } from '#lib/server/db/index.ts';
 import { marketingConsent, notification, notificationTemplate } from '#lib/server/db/schema.ts';
 import { renderTemplate, type Payload } from '#lib/server/notify.ts';
+import { mailer } from '#lib/server/mailer.ts';
+import { renderEmail, type RenderedEmail } from '#lib/server/email/layout.ts';
+import { siteTextEdits } from '#lib/server/siteText.ts';
+import { setSiteText } from '#lib/i18n.ts';
 
 const DRY_RUN = NOTIFY_DRY_RUN ?? dev;
 const BATCH = 25;
@@ -28,6 +32,8 @@ type Outcome =
 
 /** Sends what is due. Returns how many messages it handled. */
 export async function sendDueMessages(): Promise<number> {
+	// No request runs this, so the dashboard's edits to the emails' words are fetched here.
+	setSiteText(await siteTextEdits());
 	await db
 		.update(notification)
 		.set({ status: 'queued' })
@@ -118,10 +124,9 @@ async function sendOne(m: Message): Promise<Outcome> {
 		return sendSms(m.recipient, text);
 	}
 	if (m.channel === 'email') {
-		const subject = renderTemplate(template.subject ?? '', payload).trim() || 'Kebena Coffee';
-		const html = renderTemplate(template.body, payload, true);
-		if (DRY_RUN) return dryRun(m, subject);
-		return sendEmail(m.recipient, subject, html);
+		const email = renderEmail({ key: m.templateKey, ...template }, payload);
+		if (DRY_RUN) return dryRun(m, email.subject);
+		return sendEmail(m.recipient, email);
 	}
 	return { status: 'skipped', error: `${m.channel} sending is not set up` };
 }
@@ -197,12 +202,9 @@ async function sendSms(phone: string, text: string): Promise<Outcome> {
 	return { status: 'sent', providerRef: data.data?.id ? String(data.data.id) : undefined };
 }
 
-let transport: Transporter | undefined;
-
-async function sendEmail(to: string, subject: string, html: string): Promise<Outcome> {
-	if (!SMTP_URL || !SMTP_FROM)
-		return { status: 'retry', error: 'SMTP_URL and SMTP_FROM must be set on the server' };
-	transport ??= nodemailer.createTransport(SMTP_URL);
-	const info = await transport.sendMail({ from: SMTP_FROM, to, subject, html });
+async function sendEmail(to: string, email: RenderedEmail): Promise<Outcome> {
+	const smtp = mailer();
+	if ('error' in smtp) return { status: 'retry', error: smtp.error };
+	const info = await smtp.transport.sendMail({ from: smtp.from, to, ...email });
 	return { status: 'sent', providerRef: info.messageId?.slice(0, 100) };
 }

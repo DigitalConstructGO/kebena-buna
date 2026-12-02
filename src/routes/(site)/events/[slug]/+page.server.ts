@@ -5,6 +5,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { eventBySlug } from '#lib/server/siteEvents.ts';
 import { floodRefused, isTrapped, paymentsOn, submitForm } from '#lib/server/site.ts';
 import { transfersOn } from '#lib/server/transfers.ts';
+import { discountsOn } from '#lib/server/discounts.ts';
 import {
 	activeAudiences,
 	afterOrder,
@@ -48,6 +49,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		types,
 		paymentsOn: paymentsOn(),
 		transfersOn: await transfersOn(),
+		discountsOn: await discountsOn('event_ticket'),
 		buy: await superValidate(
 			{
 				audienceId: audience?.id,

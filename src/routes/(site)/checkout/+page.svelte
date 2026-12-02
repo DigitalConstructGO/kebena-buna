@@ -3,6 +3,8 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { money, tr } from '#lib/format.ts';
 	import { checkoutSchema } from '#lib/schemas/checkout.ts';
 	import Field from '#lib/site/Field.svelte';
@@ -52,6 +54,7 @@
 		<h1 class="title">{m.checkout_title()}</h1>
 		<p class="lede">{m.checkout_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.checkout_head_photo, '')} />
 
 	<form method="POST" class="section split" use:enhance novalidate>
 		<div class="form">
@@ -230,12 +233,14 @@
 				<li class="total"><span>{m.site_total()}</span><span class="num">{money(total)}</span></li>
 			</ul>
 			<p class="hint">{m.checkout_vat()}</p>
-			<DiscountCode
-				bind:value={$form.discountCode}
-				bind:rule
-				lines={data.lines.map((l) => ({ itemType: 'product', gross: l.lineTotal }))}
-				errors={$errors.discountCode}
-			/>
+			{#if data.discountsOn}
+				<DiscountCode
+					bind:value={$form.discountCode}
+					bind:rule
+					lines={data.lines.map((l) => ({ itemType: 'product', gross: l.lineTotal }))}
+					errors={$errors.discountCode}
+				/>
+			{/if}
 			{#if $message}<p class="notice bad" role="alert">{$message}</p>{/if}
 			<button class="btn wide" disabled={$submitting}>
 				{online ? m.checkout_pay({ amount: money(total) }) : m.checkout_place()}

@@ -2,12 +2,14 @@
  * The shop, visit and form pages' look, from the museum design (`museum.css`):
  * cream paper, forest-green chrome, gold actions, Bricolage Grotesque for display and Instrument
  * Sans for text. Everything is scoped to `.site`, so the dashboard's admin-kit theme (which uses
- * some of the same token names, like `--card`) is never touched.
+ * some of the same token names, like `--card`) is never touched. The tokens are set on
+ * `.museum.site`: `museum.css` sets some of the same names on `.museum`, and the production bundle
+ * may load it after this file, so equal specificity would let it win.
  *
  * The fonts come from the museum design's packages (`museum.css`).
  */
 
-.site {
+.museum.site {
 	--font-sans:
 		'Instrument Sans Variable', 'Noto Sans Ethiopic', 'Noto Naskh Arabic', ui-sans-serif, system-ui,
 		sans-serif;
@@ -61,7 +63,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) .site {
+	:root:not([data-theme='light']) .museum.site {
 		color-scheme: dark;
 		--paper: var(--forest-950);
 		--paper-tint: var(--forest-900);
@@ -77,7 +79,7 @@
 		--ok: #8fd18a;
 	}
 }
-:root[data-theme='dark'] .site {
+:root[data-theme='dark'] .museum.site {
 	color-scheme: dark;
 	--paper: var(--forest-950);
 	--paper-tint: var(--forest-900);
@@ -258,7 +260,7 @@
  * follow the dark scheme with them. Lists that open in a layer (a select's options) are drawn
  * outside `.site` and keep the kit's own colours.
  */
-.site {
+.museum.site {
 	--foreground: var(--ink);
 	--card-foreground: var(--ink);
 	--background: var(--card-solid);

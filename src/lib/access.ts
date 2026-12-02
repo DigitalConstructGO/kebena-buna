@@ -69,6 +69,8 @@ export const access = createAccess({
 		{ prefix: D, permission: null, exact: true },
 		{ prefix: `${D}/files/`, permission: null },
 		{ prefix: `${D}/account`, permission: null },
+		// from the public site's Edit text mode: it only opens the thing's own screen, which checks
+		{ prefix: `${D}/edit/`, permission: null },
 		{ prefix: `${D}/upload`, permission: 'content.manage' },
 		{ prefix: `${D}/reports`, permission: 'reports.view' },
 

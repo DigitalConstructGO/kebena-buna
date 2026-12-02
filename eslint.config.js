@@ -79,9 +79,9 @@ export default defineConfig(
 		rules: { 'svelte/no-navigation-without-resolve': 'off' }
 	},
 	{
-		// The production entry point imports `build/handler.js`, which exists only after a build and is
+		// The production entry points import `build/handler.js`, which exists only after a build and is
 		// kept out of the type check (it would drag the whole bundle in), so it is linted untyped.
-		files: ['server.js'],
+		files: ['server.js', 'app.cjs'],
 		...ts.configs.disableTypeChecked
 	}
 );

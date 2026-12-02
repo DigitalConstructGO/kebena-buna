@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { and, asc, isNull } from 'drizzle-orm';
 import { z } from 'zod/v4';
 import { publicFileUrl } from '@nahu/admin-kit/files';
+import { bagPhoto } from '#lib/content/bag.ts';
 import { db } from '#lib/server/db/index.ts';
 import { grind, roastLevel } from '#lib/server/db/schema.ts';
 import { bundlesOnSale, slotChoices } from '#lib/server/bundles.ts';
@@ -46,7 +47,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			slug: b.slug,
 			name: b.name,
 			summary: b.summary,
-			image: b.image ? publicFileUrl(b.image) : '/hero/bag-front.jpg',
+			image: b.image ? publicFileUrl(b.image) : bagPhoto(),
 			max: Math.min(b.maxPerOrder ?? 10, 10),
 			rule: { pricing: b.pricing, value: Number(b.value) },
 			stacks: b.stacksWithDiscounts

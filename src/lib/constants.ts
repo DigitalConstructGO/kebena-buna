@@ -304,3 +304,13 @@ export type HotspotKind = (typeof HOTSPOT_KINDS)[number];
 
 export const AI_CHANNELS = ['web', 'telegram'] as const;
 export type AiChannel = (typeof AI_CHANNELS)[number];
+
+/* ── Quiz ───────────────────────────────────────────────────────────────────────────────────── */
+
+/** Typed answers are left out on purpose: marking free text fairly in six languages is not simple. */
+export const QUIZ_QUESTION_TYPES = ['single', 'multiple', 'true_false'] as const;
+export type QuizQuestionType = (typeof QUIZ_QUESTION_TYPES)[number];
+
+/** How many answer slots a question offers in the dashboard: A to F. */
+export const QUIZ_OPTION_SLOTS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
+export type QuizOptionSlot = (typeof QUIZ_OPTION_SLOTS)[number];

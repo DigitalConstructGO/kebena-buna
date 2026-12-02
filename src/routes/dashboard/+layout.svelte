@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { ModeWatcher } from 'mode-watcher';
-	import Coffee from '@lucide/svelte/icons/coffee';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import * as Sidebar from '@nahu/admin-kit/components/ui/sidebar/index.js';
 	import KitProvider from '@nahu/admin-kit/components/KitProvider.svelte';
@@ -41,15 +40,24 @@
 	<Sidebar.Provider>
 		<AppSidebar>
 			{#snippet footer()}
-				<span class="truncate text-xs">Kebena General Trading PLC</span>
+				<span class="flex min-w-0 flex-col text-xs leading-4">
+					<span class="truncate">Kebena General Trading PLC</span>
+					<span class="truncate">
+						Powered by
+						<a
+							href="https://digitalconstruct.io"
+							target="_blank"
+							rel="noopener"
+							class="underline underline-offset-2 hover:text-sidebar-foreground"
+						>
+							Digital Construct
+						</a>
+					</span>
+				</span>
 			{/snippet}
 			{#snippet logo()}
 				<a href={resolve('/dashboard')} class="flex items-center gap-3 px-1 py-2">
-					<span
-						class="grid size-9 grid-cols-1 place-items-center rounded-lg bg-primary text-primary-foreground"
-					>
-						<Coffee class="size-5" />
-					</span>
+					<img src="/brand/kebena-mark.webp" alt="" width="40" height="37" class="shrink-0" />
 					<span class="leading-tight">
 						<span class="block text-base font-semibold">Kebena Coffee</span>
 						<span class="block text-xs text-muted-foreground">Museum & roastery</span>

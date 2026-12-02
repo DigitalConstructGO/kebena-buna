@@ -9,6 +9,8 @@
  */
 import { m } from '#lib/i18n.ts';
 import { picture } from './picture.ts';
+import { isoDate, monthList, num, span, url } from './values.ts';
+import { directionsUrl, email, phone, phoneHref } from './contact.ts';
 
 export type Fact = {
 	/** Counted up on scroll. */
@@ -52,6 +54,8 @@ export type JourneyStep = {
 	accent: string;
 	text: string;
 	photo: { src: string; alt: string };
+	/** More photos of the step, after the main one: the card turns them as a slideshow. */
+	gallery?: Photo[];
 	/** Starts a new act of the journey, with this as its heading. */
 	act?: string;
 	/** A larger card for the steps the eye should rest on. */
@@ -134,7 +138,8 @@ export type PeopleContent = {
 	photo: Photo;
 };
 
-export type Note = { id: string; date: string; title: string; href: string };
+/** A news note; `href` is null until Site text gives it an address of its own. */
+export type Note = { id: string; date: string; title: string; href: string | null };
 export type ArchiveContent = { eyebrow: string; title: string; notes: Note[]; more: string };
 
 export type VisitContent = {
@@ -197,22 +202,24 @@ function entrance(): EntranceContent {
 		backdrop: picture(m.home_entrance_backdrop, '/hero/museum-soft.jpg'),
 		facts: [
 			{
-				value: 30,
+				value: num(m.home_fact_years_num, 30),
 				suffix: `+ ${m.home_entrance_fact_years_unit()}`,
 				note: m.home_entrance_fact_years_note()
 			},
 			{
-				value: 2,
+				value: num(m.home_fact_estates_num, 2),
 				suffix: ` ${m.home_entrance_fact_estates_unit()}`,
 				note: m.home_entrance_fact_estates_note()
 			},
 			{
-				value: 8,
+				value: num(m.home_fact_stations_num, 8),
 				suffix: ` ${m.home_entrance_fact_stations_unit()}`,
-				note: m.home_entrance_fact_stations_note({ count: 3 })
+				note: m.home_entrance_fact_stations_note({
+					count: num(m.home_fact_certified_stations_num, 3)
+				})
 			},
 			{
-				value: 4,
+				value: num(m.home_fact_mills_num, 4),
 				suffix: ` ${m.home_entrance_fact_mills_unit()}`,
 				note: m.home_entrance_fact_mills_note()
 			}
@@ -262,6 +269,20 @@ function halls(): HallsContent {
 	};
 }
 
+/**
+ * A journey step's extra photos: slots staff fill from Site text, shipped empty. An empty slot is
+ * left out, and each photo is described by the step's title and its place.
+ */
+function more(title: string, accent: string, ...slots: Parameters<typeof picture>[0][]): Photo[] {
+	return slots
+		.map((slot) => picture(slot, ''))
+		.filter(Boolean)
+		.map((src, k) => ({
+			src,
+			alt: m.home_journey_more_alt({ title: `${title} ${accent}`, n: k + 2 })
+		}));
+}
+
 function journey(): JourneyContent {
 	return {
 		eyebrow: m.home_journey_eyebrow(),
@@ -277,7 +298,14 @@ function journey(): JourneyContent {
 				photo: {
 					src: picture(m.home_journey_harvest_photo, '/journey/harvest.webp'),
 					alt: m.home_journey_harvest_alt()
-				}
+				},
+				gallery: more(
+					m.home_journey_harvest_title(),
+					m.home_journey_harvest_accent(),
+					m.home_journey_harvest_photo_2,
+					m.home_journey_harvest_photo_3,
+					m.home_journey_harvest_photo_4
+				)
 			},
 			{
 				id: 'drying',
@@ -287,7 +315,14 @@ function journey(): JourneyContent {
 				photo: {
 					src: picture(m.home_journey_drying_photo, '/journey/drying.webp'),
 					alt: m.home_journey_drying_alt()
-				}
+				},
+				gallery: more(
+					m.home_journey_drying_title(),
+					m.home_journey_drying_accent(),
+					m.home_journey_drying_photo_2,
+					m.home_journey_drying_photo_3,
+					m.home_journey_drying_photo_4
+				)
 			},
 			{
 				id: 'sorting',
@@ -297,7 +332,14 @@ function journey(): JourneyContent {
 				photo: {
 					src: picture(m.home_journey_sorting_photo, '/journey/sorting.webp'),
 					alt: m.home_journey_sorting_alt()
-				}
+				},
+				gallery: more(
+					m.home_journey_sorting_title(),
+					m.home_journey_sorting_accent(),
+					m.home_journey_sorting_photo_2,
+					m.home_journey_sorting_photo_3,
+					m.home_journey_sorting_photo_4
+				)
 			},
 			{
 				id: 'roasting',
@@ -309,7 +351,14 @@ function journey(): JourneyContent {
 				photo: {
 					src: picture(m.home_journey_roasting_photo, '/journey/roasting.webp'),
 					alt: m.home_journey_roasting_alt()
-				}
+				},
+				gallery: more(
+					m.home_journey_roasting_title(),
+					m.home_journey_roasting_accent(),
+					m.home_journey_roasting_photo_2,
+					m.home_journey_roasting_photo_3,
+					m.home_journey_roasting_photo_4
+				)
 			},
 			{
 				id: 'grinding',
@@ -319,7 +368,14 @@ function journey(): JourneyContent {
 				photo: {
 					src: picture(m.home_journey_grinding_photo, '/journey/grinding.webp'),
 					alt: m.home_journey_grinding_alt()
-				}
+				},
+				gallery: more(
+					m.home_journey_grinding_title(),
+					m.home_journey_grinding_accent(),
+					m.home_journey_grinding_photo_2,
+					m.home_journey_grinding_photo_3,
+					m.home_journey_grinding_photo_4
+				)
 			},
 			{
 				id: 'jebena',
@@ -330,7 +386,14 @@ function journey(): JourneyContent {
 				photo: {
 					src: picture(m.home_journey_jebena_photo, '/journey/jebena.webp'),
 					alt: m.home_journey_jebena_alt()
-				}
+				},
+				gallery: more(
+					m.home_journey_jebena_title(),
+					m.home_journey_jebena_accent(),
+					m.home_journey_jebena_photo_2,
+					m.home_journey_jebena_photo_3,
+					m.home_journey_jebena_photo_4
+				)
 			},
 			{
 				id: 'cup',
@@ -340,7 +403,14 @@ function journey(): JourneyContent {
 				photo: {
 					src: picture(m.home_journey_cup_photo, '/journey/cup.webp'),
 					alt: m.home_journey_cup_alt()
-				}
+				},
+				gallery: more(
+					m.home_journey_cup_title(),
+					m.home_journey_cup_accent(),
+					m.home_journey_cup_photo_2,
+					m.home_journey_cup_photo_3,
+					m.home_journey_cup_photo_4
+				)
 			}
 		],
 		end: m.home_journey_end(),
@@ -420,7 +490,7 @@ function farms(): FarmsContent {
 			{
 				id: 'washing-stations',
 				kind: m.home_farms_kind_stations(),
-				title: m.home_farms_stations_title({ count: 8 }),
+				title: m.home_farms_stations_title({ count: num(m.home_fact_stations_num, 8) }),
 				text: m.home_farms_stations_text(),
 				photo: {
 					src: picture(m.home_farms_stations_photo, '/farms/helix/09-drying-beds.webp'),
@@ -444,7 +514,9 @@ function farms(): FarmsContent {
 					{ label: m.home_farms_label_districts(), value: m.home_farms_stations_districts() },
 					{
 						label: m.home_farms_label_certified(),
-						value: m.home_farms_stations_certified({ count: 3 })
+						value: m.home_farms_stations_certified({
+							count: num(m.home_fact_certified_stations_num, 3)
+						})
 					},
 					{ label: m.home_farms_label_process(), value: m.home_farms_stations_process() }
 				]
@@ -452,7 +524,7 @@ function farms(): FarmsContent {
 			{
 				id: 'dry-mills',
 				kind: m.home_farms_kind_mills(),
-				title: m.home_farms_mills_title({ count: 4 }),
+				title: m.home_farms_mills_title({ count: num(m.home_fact_mills_num, 4) }),
 				text: m.home_farms_mills_text(),
 				photo: {
 					src: picture(m.home_farms_mills_photo, '/farms/helix/13-sorting.webp'),
@@ -494,7 +566,7 @@ function process(): ProcessContent {
 		steps: [
 			{
 				id: 'picking',
-				moisture: 65,
+				moisture: num(m.home_process_picking_moisture_num, 65),
 				title: m.home_process_picking_title(),
 				text: m.home_process_picking_text(),
 				photo: {
@@ -504,7 +576,7 @@ function process(): ProcessContent {
 			},
 			{
 				id: 'washed',
-				moisture: 52,
+				moisture: num(m.home_process_washed_moisture_num, 52),
 				title: m.home_process_washed_title(),
 				text: m.home_process_washed_text(),
 				photo: {
@@ -514,7 +586,7 @@ function process(): ProcessContent {
 			},
 			{
 				id: 'sun-dried',
-				moisture: 11.5,
+				moisture: num(m.home_process_sun_dried_moisture_num, 11.5),
 				title: m.home_process_sun_dried_title(),
 				text: m.home_process_sun_dried_text(),
 				photo: {
@@ -524,7 +596,7 @@ function process(): ProcessContent {
 			},
 			{
 				id: 'dry-milling',
-				moisture: 10.5,
+				moisture: num(m.home_process_dry_milling_moisture_num, 10.5),
 				moment: m.home_process_dry_milling_moment(),
 				title: m.home_process_dry_milling_title(),
 				text: m.home_process_dry_milling_text(),
@@ -535,7 +607,7 @@ function process(): ProcessContent {
 			},
 			{
 				id: 'export',
-				moisture: 11,
+				moisture: num(m.home_process_export_moisture_num, 11),
 				title: m.home_process_export_title(),
 				text: m.home_process_export_text(),
 				photo: {
@@ -567,7 +639,10 @@ function collection(): CollectionContent {
 			{ label: m.home_collection_tag_certified(), tone: 'sage' },
 			{ label: m.home_collection_tag_commercial(), tone: 'lime' }
 		],
-		cta: { label: m.home_collection_cta({ year: 2026 }), href: '#visit' },
+		cta: {
+			label: m.home_collection_cta({ year: num(m.home_collection_year_num, 2026) }),
+			href: '#visit'
+		},
 		lots: [
 			{
 				id: 'unwashed-djimmah',
@@ -579,7 +654,11 @@ function collection(): CollectionContent {
 					),
 					alt: m.home_collection_unwashed_djimmah_alt()
 				},
-				specs: specs(m.home_collection_unwashed_djimmah_origin(), false, [1, 5])
+				specs: specs(
+					m.home_collection_unwashed_djimmah_origin(),
+					false,
+					span(m.home_collection_unwashed_djimmah_grade_span, [1, 5])
+				)
 			},
 			{
 				id: 'washed-limmu',
@@ -588,7 +667,11 @@ function collection(): CollectionContent {
 					src: picture(m.home_collection_washed_limmu_photo, '/collection/washed-limmu.webp'),
 					alt: m.home_collection_washed_limmu_alt()
 				},
-				specs: specs(m.home_place_limu(), true, [1, 2])
+				specs: specs(
+					m.home_place_limu(),
+					true,
+					span(m.home_collection_washed_limmu_grade_span, [1, 2])
+				)
 			},
 			{
 				id: 'washed-gera',
@@ -597,7 +680,11 @@ function collection(): CollectionContent {
 					src: picture(m.home_collection_washed_gera_photo, '/collection/washed-gera.webp'),
 					alt: m.home_collection_washed_gera_alt()
 				},
-				specs: specs(m.home_place_gera(), true, [1, 2])
+				specs: specs(
+					m.home_place_gera(),
+					true,
+					span(m.home_collection_washed_gera_grade_span, [1, 2])
+				)
 			},
 			{
 				id: 'unwashed-nekemte',
@@ -609,7 +696,11 @@ function collection(): CollectionContent {
 					),
 					alt: m.home_collection_unwashed_nekemte_alt()
 				},
-				specs: specs(m.home_place_nekemte(), false, [1, 5])
+				specs: specs(
+					m.home_place_nekemte(),
+					false,
+					span(m.home_collection_unwashed_nekemte_grade_span, [1, 5])
+				)
 			}
 		]
 	};
@@ -623,8 +714,8 @@ function atlas(): AtlasContent {
 		origins: [
 			{
 				id: 'jimma',
-				altitude: [1400, 2100],
-				harvest: [10, 11, 12, 1],
+				altitude: span(m.home_atlas_jimma_altitude_span, [1400, 2100]),
+				harvest: monthList(m.home_atlas_jimma_harvest_month_list, [10, 11, 12, 1]),
 				name: m.home_place_jimma(),
 				lat: 7.67,
 				lon: 36.83,
@@ -632,8 +723,8 @@ function atlas(): AtlasContent {
 			},
 			{
 				id: 'limu',
-				altitude: [1400, 2200],
-				harvest: [10, 11, 12, 1],
+				altitude: span(m.home_atlas_limu_altitude_span, [1400, 2200]),
+				harvest: monthList(m.home_atlas_limu_harvest_month_list, [10, 11, 12, 1]),
 				name: m.home_place_limu(),
 				lat: 8.15,
 				lon: 36.95,
@@ -641,8 +732,8 @@ function atlas(): AtlasContent {
 			},
 			{
 				id: 'gera',
-				altitude: [1800, 2200],
-				harvest: [10, 11, 12, 1],
+				altitude: span(m.home_atlas_gera_altitude_span, [1800, 2200]),
+				harvest: monthList(m.home_atlas_gera_harvest_month_list, [10, 11, 12, 1]),
 				name: m.home_place_gera(),
 				lat: 7.85,
 				lon: 36.3,
@@ -650,8 +741,8 @@ function atlas(): AtlasContent {
 			},
 			{
 				id: 'nekemte',
-				altitude: [1500, 2100],
-				harvest: [10, 11, 12, 1],
+				altitude: span(m.home_atlas_nekemte_altitude_span, [1500, 2100]),
+				harvest: monthList(m.home_atlas_nekemte_harvest_month_list, [10, 11, 12, 1]),
 				name: m.home_place_nekemte(),
 				lat: 9.08,
 				lon: 36.55,
@@ -659,8 +750,8 @@ function atlas(): AtlasContent {
 			},
 			{
 				id: 'sidama',
-				altitude: [1500, 2200],
-				harvest: [11, 12, 1],
+				altitude: span(m.home_atlas_sidama_altitude_span, [1500, 2200]),
+				harvest: monthList(m.home_atlas_sidama_harvest_month_list, [11, 12, 1]),
 				name: m.home_place_sidama(),
 				lat: 6.75,
 				lon: 38.5,
@@ -668,8 +759,8 @@ function atlas(): AtlasContent {
 			},
 			{
 				id: 'yirgacheffe',
-				altitude: [1750, 2200],
-				harvest: [10, 11, 12, 1],
+				altitude: span(m.home_atlas_yirgacheffe_altitude_span, [1750, 2200]),
+				harvest: monthList(m.home_atlas_yirgacheffe_harvest_month_list, [10, 11, 12, 1]),
 				name: m.home_place_yirgacheffe(),
 				lat: 6.16,
 				lon: 38.2,
@@ -677,8 +768,8 @@ function atlas(): AtlasContent {
 			},
 			{
 				id: 'guji',
-				altitude: [1800, 2300],
-				harvest: [11, 12, 1, 2],
+				altitude: span(m.home_atlas_guji_altitude_span, [1800, 2300]),
+				harvest: monthList(m.home_atlas_guji_harvest_month_list, [11, 12, 1, 2]),
 				name: m.home_place_guji(),
 				lat: 5.7,
 				lon: 38.9,
@@ -686,8 +777,8 @@ function atlas(): AtlasContent {
 			},
 			{
 				id: 'harar',
-				altitude: [1500, 2100],
-				harvest: [10, 11, 12, 1, 2],
+				altitude: span(m.home_atlas_harar_altitude_span, [1500, 2100]),
+				harvest: monthList(m.home_atlas_harar_harvest_month_list, [10, 11, 12, 1, 2]),
 				name: m.home_place_harar(),
 				lat: 9.31,
 				lon: 42.12,
@@ -700,11 +791,23 @@ function atlas(): AtlasContent {
 function people(): PeopleContent {
 	return {
 		eyebrow: m.home_people_eyebrow(),
-		lead: { value: 10000, suffix: '', text: m.home_people_lead_text() },
+		lead: {
+			value: num(m.home_people_lead_num, 10000),
+			suffix: '',
+			text: m.home_people_lead_text()
+		},
 		stats: [
-			{ value: 5406, suffix: '', label: m.home_people_stat_certified() },
-			{ value: 2000, suffix: '', label: m.home_people_stat_staff() },
-			{ value: 4000, suffix: '+', label: m.home_people_stat_seasonal() }
+			{
+				value: num(m.home_people_certified_num, 5406),
+				suffix: '',
+				label: m.home_people_stat_certified()
+			},
+			{ value: num(m.home_people_staff_num, 2000), suffix: '', label: m.home_people_stat_staff() },
+			{
+				value: num(m.home_people_seasonal_num, 4000),
+				suffix: '+',
+				label: m.home_people_stat_seasonal()
+			}
 		],
 		body: m.home_people_body(),
 		photo: {
@@ -712,6 +815,12 @@ function people(): PeopleContent {
 			alt: m.home_people_photo_alt()
 		}
 	};
+}
+
+/** A note's own page; an anchor on this page (`#archive`, the default) is none. */
+function noteLink(message: Parameters<typeof url>[0]) {
+	const href = url(message, '');
+	return href && !href.startsWith('#') ? href : null;
 }
 
 function archive(): ArchiveContent {
@@ -722,24 +831,31 @@ function archive(): ArchiveContent {
 		notes: [
 			{
 				id: 'afcce-22',
-				date: '2026-06-09',
+				date: isoDate(m.home_archive_afcce_isodate, '2026-06-09'),
 				title: m.home_archive_afcce_title(),
-				href: '#archive'
+				href: noteLink(m.home_archive_afcce_url)
 			},
-			{ id: 'coe-record', date: '2024-12-25', title: m.home_archive_coe_title(), href: '#archive' },
+			{
+				id: 'coe-record',
+				date: isoDate(m.home_archive_coe_isodate, '2024-12-25'),
+				title: m.home_archive_coe_title(),
+				href: noteLink(m.home_archive_coe_url)
+			},
 			{
 				id: 'production-doubles',
-				date: '2024-12-25',
+				date: isoDate(m.home_archive_production_isodate, '2024-12-25'),
 				title: m.home_archive_production_title(),
-				href: '#archive'
+				href: noteLink(m.home_archive_production_url)
 			},
-			{ id: 'eudr', date: '2024-12-25', title: m.home_archive_eudr_title(), href: '#archive' }
+			{
+				id: 'eudr',
+				date: isoDate(m.home_archive_eudr_isodate, '2024-12-25'),
+				title: m.home_archive_eudr_title(),
+				href: noteLink(m.home_archive_eudr_url)
+			}
 		]
 	};
 }
-
-const PHONE = '+251 912 605 824';
-const EMAIL = 'info@kebenageneraltrading.com';
 
 function visit(): VisitContent {
 	return {
@@ -749,14 +865,14 @@ function visit(): VisitContent {
 		rows: [
 			{ label: m.contact_address(), value: m.contact_address_value() },
 			{ label: m.contact_hours(), value: m.contact_hours_value() },
-			{ label: m.contact_phone(), value: PHONE },
-			{ label: m.contact_email(), value: EMAIL }
+			{ label: m.contact_phone(), value: phone() },
+			{ label: m.contact_email(), value: email() }
 		],
 		directions: {
 			label: m.contact_directions(),
-			href: 'https://www.google.com/maps/search/?api=1&query=Coffee+cup+building+Jimma+Ethiopia'
+			href: directionsUrl()
 		},
-		call: { label: m.home_visit_call(), href: 'tel:+251912605824' },
+		call: { label: m.home_visit_call(), href: phoneHref() },
 		place: { name: m.home_visit_place_name(), area: m.home_visit_place_area() },
 		beats: [m.home_visit_beat_arrive(), m.home_visit_beat_inside()],
 		tags: [
@@ -772,10 +888,14 @@ function visit(): VisitContent {
 
 /**
  * The footer under every museum and site page. `pages` are the Website section's menu pages, which
- * the site pages load; the museum's prerendered pages are built without them. A page whose address
- * the footer already links (`/visit`) is not listed twice.
+ * the site pages load; the museum's pages are built without them. A page whose address the footer
+ * already links (`/visit`) is not listed twice. The quizzes are linked only while one is open
+ * (`quiz`). A link with no address set in Site text stays a bare `#`, which `SiteFooter` leaves out.
  */
-export function footerContent(pages: { label: string; href: string }[] = []): FooterContent {
+export function footerContent(
+	pages: { label: string; href: string }[] = [],
+	{ quiz = false }: { quiz?: boolean } = {}
+): FooterContent {
 	const content: FooterContent = {
 		brand: m.home_footer_brand(),
 		tagline: m.site_footer_tagline(),
@@ -789,6 +909,8 @@ export function footerContent(pages: { label: string; href: string }[] = []): Fo
 					{ label: m.home_archive_eyebrow(), href: '/#archive' },
 					{ label: m.site_nav_history(), href: '/history' },
 					{ label: m.site_footer_kingdoms(), href: '/kingdoms' },
+					{ label: m.tour360_nav(), href: '/virtual-tour' },
+					...(quiz ? [{ label: m.quiz_nav(), href: '/quiz' }] : []),
 					{ label: m.site_footer_journal(), href: '/journal' }
 				]
 			},
@@ -819,22 +941,22 @@ export function footerContent(pages: { label: string; href: string }[] = []): Fo
 					{ label: m.home_footer_overview(), href: '/#entrance' },
 					{ label: m.home_footer_import(), href: '/#people' },
 					{ label: m.home_footer_social(), href: '/#people' },
-					{ label: m.home_footer_hospital(), href: '#' },
-					{ label: m.home_footer_export(), href: '#' }
+					{ label: m.home_footer_hospital(), href: url(m.home_footer_hospital_url, '#') },
+					{ label: m.home_footer_export(), href: url(m.home_footer_export_url, '#') }
 				]
 			},
 			{
 				title: m.home_footer_follow(),
 				// the networks' own names, the same in every language
 				links: [
-					{ label: 'Facebook', href: '#' },
-					{ label: 'Instagram', href: '#' },
-					{ label: 'LinkedIn', href: '#' }
+					{ label: 'Facebook', href: url(m.home_footer_facebook_url, '#') },
+					{ label: 'Instagram', href: url(m.home_footer_instagram_url, '#') },
+					{ label: 'LinkedIn', href: url(m.home_footer_linkedin_url, '#') }
 				]
 			}
 		],
 		legal: `© ${m.home_footer_legal_name()} ${m.site_footer_rights()}`,
-		contact: `${m.home_footer_hours()} · ${PHONE}`
+		contact: `${m.home_footer_hours()} · ${phone()}`
 	};
 	const linked = new Set(content.columns.flatMap((c) => c.links.map((l) => l.href)));
 	const more = pages.filter((p) => !linked.has(p.href));
@@ -987,7 +1109,7 @@ function worstFrom(base: MuseumContent): MuseumContent {
 		visit: {
 			...visit,
 			rows: visit.rows.map((r) =>
-				r.value === EMAIL ? { ...r, value: 'bartholomew.fitzgerald@kebenageneraltrading.com' } : r
+				r.value === email() ? { ...r, value: 'bartholomew.fitzgerald@kebenageneraltrading.com' } : r
 			)
 		},
 		entrance: {

@@ -37,7 +37,7 @@ import {
 } from '#lib/server/site.ts';
 import { transfersOn } from '#lib/server/transfers.ts';
 import { completeFreeOrder } from '#lib/server/freeOrders.ts';
-import { DiscountRefused } from '#lib/server/discounts.ts';
+import { DiscountRefused, discountsOn } from '#lib/server/discounts.ts';
 import { subscriptionSignupSchema } from '#lib/schemas/signup.ts';
 import { LANGS } from '#lib/languages.ts';
 import { tr } from '#lib/format.ts';
@@ -166,6 +166,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		...o,
 		paymentsOn: paymentsOn(),
 		transfersOn: await transfersOn(),
+		discountsOn: await discountsOn('subscription_bundle'),
 		toppingUp: sub?.number ?? null,
 		form: await superValidate(
 			{

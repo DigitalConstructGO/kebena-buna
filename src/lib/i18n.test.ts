@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { m as compiled } from '#lib/paraglide/messages.js';
-import { fill, m, setSiteText } from './i18n.ts';
+import { fill, m, recordShownText, setSiteText, shownText } from './i18n.ts';
 
 afterEach(() => setSiteText({}));
 
@@ -24,6 +24,22 @@ describe('site text edits', () => {
 		expect(m.site_language_label({ language: 'English' }, { locale: 'en' })).toBe(
 			'Reading in English'
 		);
+	});
+});
+
+describe('removed lines', () => {
+	it('shows nothing for a line removed from the website', () => {
+		setSiteText({ site_nav_shop: { en: '', am: '' } });
+		expect(m.site_nav_shop({}, { locale: 'en' })).toBe('');
+	});
+});
+
+describe('shown text', () => {
+	it('keeps what each message said once recording starts', () => {
+		recordShownText();
+		setSiteText({ site_nav_shop: { en: 'Store' } });
+		m.site_nav_shop({}, { locale: 'en' });
+		expect([...(shownText().get('site_nav_shop') ?? [])]).toContain('Store');
 	});
 });
 

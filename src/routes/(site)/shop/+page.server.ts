@@ -18,6 +18,7 @@ import {
 import { fromPriceOf } from '#lib/server/catalog.ts';
 import { bundlesOnSale } from '#lib/server/bundles.ts';
 import { publicFileUrl } from '@nahu/admin-kit/files';
+import { bagPhoto } from '#lib/content/bag.ts';
 import { onSale, productImageUrl, tracksStock } from '#lib/server/cart.ts';
 import type { PageServerLoad } from './$types';
 
@@ -179,7 +180,7 @@ export const load: PageServerLoad = async () => {
 			slug: b.slug,
 			name: b.name,
 			summary: b.summary,
-			image: b.image ? publicFileUrl(b.image) : '/hero/bag-front.jpg',
+			image: b.image ? publicFileUrl(b.image) : bagPhoto(),
 			from: t.priceMin,
 			saving: t.savingMin,
 			bags: t.bags

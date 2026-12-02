@@ -19,6 +19,8 @@ const MODULES: { name: string; load: () => Promise<{ seed: () => Promise<void> }
 	{ name: 'content', load: () => import('./content.ts') },
 	{ name: 'system', load: () => import('./system.ts') },
 	{ name: 'paymentMessages', load: () => import('./paymentMessages.ts') },
+	{ name: 'quizMessages', load: () => import('./quizMessages.ts') },
+	{ name: 'quiz', load: () => import('./quiz.ts') },
 	// Last: experiences and events exist once `bookings` and `visits` have run.
 	{ name: 'pictures', load: () => import('./pictures.ts') }
 ];

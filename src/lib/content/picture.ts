@@ -1,3 +1,5 @@
+import { VALID } from './values.ts';
+
 /**
  * A picture staff can swap from Website › Site text: the message holds the picture's address, so
  * one uploaded to the media library can be pasted in its place. Read from the English entry
@@ -6,7 +8,7 @@
  */
 export function picture(message: Message, fallback: string): string {
 	const src = message({}, { locale: 'en' }).trim();
-	return /^(\/(?!\/)|https:\/\/)\S+$/.test(src) ? src : fallback;
+	return VALID.picture(src) ? src : fallback;
 }
 
 /** Any of the site's messages that takes no inputs. */

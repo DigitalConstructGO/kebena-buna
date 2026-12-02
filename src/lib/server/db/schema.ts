@@ -11,3 +11,4 @@ export * from './visits.schema';
 export * from './memberships.schema';
 export * from './bookings.schema';
 export * from './content.schema';
+export * from './quiz.schema';

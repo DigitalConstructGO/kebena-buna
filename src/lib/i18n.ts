@@ -10,4 +10,4 @@
  * An edit is a pattern in Paraglide's own syntax, so `{name}` is filled the same way.
  */
 export { m } from '#lib/paraglide/messages.js';
-export { fill, setSiteText, type SiteText } from './siteTextEdits.ts';
+export { fill, recordShownText, setSiteText, shownText, type SiteText } from './siteTextEdits.ts';

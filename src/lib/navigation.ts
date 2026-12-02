@@ -299,6 +299,10 @@ export const NAVIGATION: NavItem[] = [
 			{ title: 'Media library', url: `${D}/content/media`, icon: Globe },
 			{ title: 'Knowledge base', url: `${D}/content/knowledge`, icon: Globe },
 			{ title: 'Virtual tour', url: `${D}/content/tour`, icon: Globe },
+			{ title: 'Quizzes', url: `${D}/content/quizzes`, icon: Globe },
+			{ title: 'Quiz certificates', url: `${D}/content/quizzes/certificates`, icon: Globe },
+			{ title: 'Quiz attempts', url: `${D}/content/quizzes/attempts`, icon: Globe, hidden: true },
+			{ title: 'Quiz levels', url: `${D}/content/quizzes/levels`, icon: Globe, hidden: true },
 			{ title: 'AI conversations', url: `${D}/content/ai`, icon: Globe }
 		]
 	},
@@ -370,5 +374,6 @@ export const ENTITIES: Record<string, string> = {
 	page: `${D}/content/pages`,
 	post: `${D}/content/posts`,
 	scene: `${D}/content/tour`,
+	quiz: `${D}/content/quizzes`,
 	conversation: `${D}/content/ai`
 };

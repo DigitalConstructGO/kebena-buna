@@ -2,6 +2,8 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { tr } from '#lib/format.ts';
 	import { BUSINESS_TYPES } from '#lib/constants.ts';
 	import { INCOTERMS } from '#lib/schemas/siteForms.ts';
@@ -65,6 +67,7 @@
 		<h1 class="title">{m.wholesale_title()}</h1>
 		<p class="lede">{m.wholesale_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.wholesale_head_photo, '')} />
 
 	<section class="section" aria-labelledby="how-title">
 		<h2 class="section-title" id="how-title">{m.wholesale_how_title()}</h2>

@@ -1,7 +1,8 @@
 /**
  * Website › Site text: the written wording of every public message (`messages/{locale}.json`) and
  * the staff edits laid over it (`site_text`). The edits are held in memory and read once per
- * process; a save or reset here refreshes them, so the next page shows the change. See `#lib/i18n.ts`.
+ * process; a save, removal or reset here refreshes them, so the next page shows the change. A removed
+ * line is stored as empty in every language (`hideSiteText`). See `#lib/i18n.ts`.
  */
 import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
@@ -72,6 +73,21 @@ export async function saveSiteText(
 	} else {
 		await db.delete(siteText).where(eq(siteText.key, key));
 	}
+	cache = undefined;
+	return value;
+}
+
+/** A key taken off the website: every language edited to nothing. */
+export const isHidden = (edit: Record<string, string> | undefined) =>
+	Boolean(edit) && LANGS.every((lang) => edit?.[lang] === '');
+
+/** Takes a key off the website in every language, until it is reset. */
+export async function hideSiteText(key: string, userId?: string) {
+	const value = Object.fromEntries(LANGS.map((lang) => [lang, '']));
+	await db
+		.insert(siteText)
+		.values({ key, value, updatedBy: userId ?? null })
+		.onDuplicateKeyUpdate({ set: { value, updatedBy: userId ?? null, updatedAt: new Date() } });
 	cache = undefined;
 	return value;
 }

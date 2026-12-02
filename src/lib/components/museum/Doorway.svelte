@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { setupGsap } from '#lib/gsap.js';
 	import { m } from '#lib/i18n.ts';
+	import { picture } from '#lib/content/picture.ts';
 	import { afterLoad } from '#lib/reveal.js';
 	import { awayWhenHidden } from './away.js';
 	import type { Snippet } from 'svelte';
@@ -18,6 +19,12 @@
 	const doors = ['left', 'right'] as const;
 	/** The museum picture is several screens down: it is asked for once the page has loaded. */
 	let warm = $state(false);
+
+	// the museum's photo, swappable from Website › Site text (`museum_doorway_photo`); the one the
+	// design shipped with also comes as a JPEG for browsers without WebP
+	const SHIPPED = '/hero/museum.webp';
+	const photo = $derived(picture(m.museum_doorway_photo, SHIPPED));
+	const shipped = $derived(photo === SHIPPED);
 
 	onMount(() => {
 		const stopWarm = afterLoad(() => (warm = true));
@@ -252,6 +259,7 @@
 <section
 	id="entrance"
 	class={['th', { warm }]}
+	style:--th-photo={shipped ? undefined : `url("${photo}")`}
 	data-closing={closing ? '' : undefined}
 	bind:this={root}
 >
@@ -262,9 +270,9 @@
 				<div class="th-view" aria-hidden="true">
 					<div class="th-shot">
 						<picture>
-							<source srcset={warm ? '/hero/museum.webp' : undefined} type="image/webp" />
+							{#if shipped}<source srcset={warm ? SHIPPED : undefined} type="image/webp" />{/if}
 							<img
-								src={warm ? '/hero/museum.jpg' : undefined}
+								src={warm ? (shipped ? '/hero/museum.jpg' : photo) : undefined}
 								alt=""
 								width="2400"
 								height="1348"
@@ -280,9 +288,9 @@
 					<div class="th-door" data-side={side}>
 						<div class="th-shot">
 							<picture>
-								<source srcset={warm ? '/hero/museum.webp' : undefined} type="image/webp" />
+								{#if shipped}<source srcset={warm ? SHIPPED : undefined} type="image/webp" />{/if}
 								<img
-									src={warm ? '/hero/museum.jpg' : undefined}
+									src={warm ? (shipped ? '/hero/museum.jpg' : photo) : undefined}
 									alt=""
 									width="2400"
 									height="1348"
@@ -310,7 +318,7 @@
 			{#if closing}
 				<!-- one name, in front of picture and doors alike, so it stays put while they shut -->
 				<span class="th-sign th-name" aria-hidden="true" data-letter="door-sign">
-					Kebena Museum
+					{m.museum_doorway_sign()}
 				</span>
 			{/if}
 
@@ -498,7 +506,7 @@
 		transform: translateY(calc(var(--drop) - 100%)) scaleY(-1);
 	}
 	.warm .th-shot::before {
-		background-image: url('/hero/museum.webp');
+		background-image: var(--th-photo, url('/hero/museum.webp'));
 	}
 	.th-shot picture {
 		position: absolute;

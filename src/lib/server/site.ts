@@ -452,8 +452,25 @@ export async function startPayment(event: RequestEvent, orderId: number) {
 	return checkoutUrl;
 }
 
+/** Stored pictures Website › Site text puts on the site (`/media/{name}` in a line's value). */
+async function siteTextPictures() {
+	const rows = await db.select({ value: s.siteText.value }).from(s.siteText);
+	return rows.flatMap((r) =>
+		Object.values(r.value ?? {}).flatMap((v) => {
+			const name = /^\/media\/([^/?#]+)$/.exec(v.trim())?.[1];
+			return name ? [{ name: decodeURIComponent(name) }] : [];
+		})
+	);
+}
+
+/** Forgets the cached names, so a picture just put on the site is served at once. */
+export function forgetPublicImageNames() {
+	imageNames = null;
+}
+
 /**
- * The stored files the public site may show: the names in public image columns. Private files share
+ * The stored files the public site may show: the names in public image columns and the pictures
+ * chosen in Website › Site text. Private files share
  * the same store (`businessAccount.tradeLicenceFile`, `membershipMember.photo`), so `/media` serves
  * only these. Cached for a minute; a new upload is a new name, so it appears within that.
  */
@@ -472,13 +489,18 @@ export function publicImageNames() {
 		[s.certification, s.certification.logo],
 		[s.page, s.page.heroImage],
 		[s.post, s.post.coverImage],
-		[s.tourScene, s.tourScene.panorama]
+		[s.tourScene, s.tourScene.panorama],
+		[s.tourScene, s.tourScene.preview],
+		[s.tourHotspot, s.tourHotspot.media],
+		[s.quiz, s.quiz.image],
+		[s.quizQuestion, s.quizQuestion.image]
 	] as const;
-	const names = Promise.all(
-		columns.map(([table, column]) =>
+	const names = Promise.all([
+		...columns.map(([table, column]) =>
 			db.selectDistinct({ name: column as typeof s.product.image }).from(table as typeof s.product)
-		)
-	)
+		),
+		siteTextPictures()
+	])
 		.then(
 			(rows) =>
 				new Set(

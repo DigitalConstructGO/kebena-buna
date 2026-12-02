@@ -7,7 +7,10 @@
  * the messages import it.
  */
 
-/** `{ key: { en: '…', am: '…' } }` — only the keys and languages someone edited. */
+/**
+ * `{ key: { en: '…', am: '…' } }` — only the keys and languages someone edited. An empty string is
+ * a line removed from the website: it shows nothing until someone restores it.
+ */
 export type SiteText = Record<string, Record<string, string>>;
 
 let edits: SiteText = {};
@@ -32,5 +35,31 @@ export function edited(
 	locale: string
 ): string | undefined {
 	const edit = edits[key]?.[locale];
-	return edit ? fill(edit, inputs) : undefined;
+	return edit === undefined ? undefined : edit && fill(edit, inputs);
+}
+
+/**
+ * What each message said on this page, kept only for staff who can edit the site's words, so the
+ * site's "Edit text" mode can tell which line a click landed on. Off for everyone else.
+ */
+let shown: Map<string, Set<string>> | undefined;
+
+/** Starts keeping what each message says; called before the page's first render. */
+export function recordShownText() {
+	shown ??= new Map();
+}
+
+/** The messages this page has shown so far, with what they said. */
+export function shownText(): ReadonlyMap<string, ReadonlySet<string>> {
+	return shown ?? new Map();
+}
+
+/** Every compiled message's answer passes through here (see vite.config.ts). */
+export function said(key: string, text: string): string {
+	if (shown) {
+		const texts = shown.get(key) ?? new Set();
+		// a counter or a name can make a message say many things; a few is enough to find it
+		if (texts.size < 20) shown.set(key, texts.add(text));
+	}
+	return text;
 }

@@ -1,14 +1,14 @@
 /**
  * The public site's pictures: the museum design's photos (`static/`), copied into the upload store
  * (`FILES_DIR`) and set as if staff had uploaded them — each product's picture and gallery, each
- * experience's and each event's picture. So the shop, experiences and events read their pictures
+ * experience's and each event's picture, and each 360° tour scene's panorama. So the shop, experiences and events read their pictures
  * from the database like any other upload, served at `/media/{name}`.
  *
  * Safe to run again on a seeded database (`tsx --env-file=.env scripts/seed/one.ts pictures`): it
  * copies the files over, and fills a picture or a gallery only where there is none, so nothing
  * staff uploaded is replaced.
  */
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, like } from 'drizzle-orm';
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { db, schema as s, L } from './db.ts';
@@ -83,6 +83,19 @@ const EVENTS: Record<string, string> = {
 	'roasting-at-home': 'journey/roasting.webp'
 };
 
+/**
+ * Each tour scene's panorama, by slug: full equirectangular (2:1) photos from Poly Haven, CC0
+ * (polyhaven.com/a/{name}), cut to 4096 × 2048 with a 512 × 256 preview. Stand-ins until the
+ * museum's own are shot: lapa, entrance_hall, museum_of_ethnography, comfy_cafe, church_museum.
+ */
+const TOUR = [
+	'entrance-hall',
+	'history-of-coffee',
+	'origins-gallery',
+	'museum-shop',
+	'ceremony-square'
+];
+
 /** The stored name for a design photo: one copy each, however many products use it. */
 const storedName = (src: string) =>
 	`seed-${src.replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-')}${extname(src)}`;
@@ -148,7 +161,19 @@ export async function seed() {
 			.where(and(eq(s.event.slug, slug), isNull(s.event.image)));
 		events += res.affectedRows;
 	}
+	// Only over the content seed's gradient stand-ins, so a panorama staff uploaded stays.
+	let scenes = 0;
+	for (const slug of TOUR) {
+		const [res] = await db
+			.update(s.tourScene)
+			.set({
+				panorama: store(`tour/360/${slug}.webp`),
+				preview: store(`tour/360/${slug}-small.webp`)
+			})
+			.where(and(eq(s.tourScene.slug, slug), like(s.tourScene.panorama, 'seed-pano-%')));
+		scenes += res.affectedRows;
+	}
 	console.log(
-		`Pictures: ${pictures} products (${galleries} galleries), ${experiences} experiences, ${events} events; files in ${FILES_DIR}`
+		`Pictures: ${pictures} products (${galleries} galleries), ${experiences} experiences, ${events} events, ${scenes} tour scenes; files in ${FILES_DIR}`
 	);
 }

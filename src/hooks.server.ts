@@ -100,8 +100,10 @@ const handleHeaders: Handle = async ({ event, resolve }) => {
 		}
 	};
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) set(name, value);
+	// This host only: on the main domain, includeSubDomains would bind mail., webmail. and every
+	// other subdomain the hosting serves to HTTPS for a year.
 	if (event.url.protocol === 'https:') {
-		set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+		set('strict-transport-security', 'max-age=31536000');
 	}
 	if (PRIVATE_PATH.test(event.url.pathname)) set('x-robots-tag', 'noindex, nofollow');
 	return response;

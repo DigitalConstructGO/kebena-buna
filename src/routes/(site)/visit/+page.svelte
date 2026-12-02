@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 	import TicketCheckout from '#lib/site/visit/TicketCheckout.svelte';
@@ -56,6 +58,7 @@
 		<h1 class="title">{m.visit_title()}</h1>
 		<p class="lede">{m.visit_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.visit_head_photo, '')} />
 
 	<div class="section notes">
 		<p class="notice">{m.visit_info_entry()}</p>
@@ -137,6 +140,7 @@
 					slots={data.slots}
 					paymentsOn={data.paymentsOn}
 					transfersOn={data.transfersOn}
+					discountsOn={data.discountsOn}
 				/>
 			{/key}
 		</section>

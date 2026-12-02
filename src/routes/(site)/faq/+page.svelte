@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
 	import { humanize, tr } from '#lib/format.ts';
 	import { siteHref } from '#lib/site/locale.ts';
 
@@ -55,6 +57,7 @@
 		<h1 class="title">{m.faq_title()}</h1>
 		<p class="lede">{m.faq_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.faq_head_photo, '')} />
 
 	{#if data.topics.length}
 		{#if data.topics.length > 1}

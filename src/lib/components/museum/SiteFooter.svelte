@@ -6,24 +6,18 @@
 
 	let { content }: { content: FooterContent } = $props();
 
-	type Link = { label: string; href: string | null };
-
 	/**
-	 * A bare "#" has no destination yet, so it shows as plain text. A page of this site (`/shop`,
-	 * `/#halls`) is linked in the reader's language.
+	 * A page of this site (`/shop`, `/#halls`) is linked in the reader's language. A bare "#" has no
+	 * destination yet, so it is left out, and so is a column left with no links.
 	 */
-	const place = (link: { label: string; href: string }): Link =>
-		link.href === '#'
-			? { label: link.label, href: null }
-			: link.href.startsWith('/')
-				? { label: link.label, href: localizeHref(link.href) }
-				: link;
+	const place = (link: { label: string; href: string }) =>
+		link.href.startsWith('/') ? { label: link.label, href: localizeHref(link.href) } : link;
 
 	const columns = $derived(
 		content.columns
 			.map((column) => ({
 				title: column.title,
-				links: column.links.map(place)
+				links: column.links.filter((link) => link.href !== '#').map(place)
 			}))
 			.filter((column) => column.links.length > 0)
 	);
@@ -49,12 +43,8 @@
 					<ul>
 						{#each column.links as link (link.label)}
 							<li>
-								{#if link.href}
-									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- links come from content -->
-									<a href={link.href}>{link.label}</a>
-								{:else}
-									<span>{link.label}</span>
-								{/if}
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- links come from content -->
+								<a href={link.href}>{link.label}</a>
 							</li>
 						{/each}
 					</ul>
@@ -66,6 +56,18 @@
 	<div class="base">
 		<p>{content.legal}</p>
 		<p>{content.contact}</p>
+		<p class="credit">
+			{m.site_powered_by()}
+			<a href="https://digitalconstruct.io" target="_blank" rel="noopener">
+				<img
+					src="/brand/digital-construct-on-dark.webp"
+					alt="Digital Construct"
+					width="79"
+					height="24"
+					loading="lazy"
+				/>
+			</a>
+		</p>
 	</div>
 
 	<!-- the wordmark is a window: the ring pattern shows through the letters and drifts slowly past.
@@ -179,9 +181,6 @@
 		text-decoration-thickness: 1px;
 		text-underline-offset: 5px;
 	}
-	.col span {
-		color: var(--on-bag-soft);
-	}
 
 	.base {
 		display: flex;
@@ -195,6 +194,24 @@
 	}
 	.base p {
 		margin: 0;
+	}
+	.credit {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.credit a {
+		display: inline-flex;
+		opacity: 0.85;
+		transition: opacity 0.3s var(--pk-ease);
+	}
+	.credit a:hover {
+		opacity: 1;
+	}
+	.credit img {
+		display: block;
+		block-size: 24px;
+		inline-size: auto;
 	}
 
 	/* the wordmark, full width, cut by the bottom edge */
@@ -285,7 +302,8 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.up svg,
-		.col a {
+		.col a,
+		.credit a {
 			transition: none;
 		}
 		.rings {

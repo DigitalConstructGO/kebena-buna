@@ -16,14 +16,32 @@ export const variables = defineEnvVars({
 		schema: optional,
 		description: 'GeezSMS API key. Unset: text messages fail with a reason and wait for a retry.'
 	},
+	SMTP_HOST: {
+		schema: optional,
+		description:
+			'Mail server, e.g. `mail.kebenacoffee.com`. With `SMTP_EMAIL` and `SMTP_PASSWORD`; or set `SMTP_URL` instead. Neither: emails fail with a reason.'
+	},
+	SMTP_PORT: {
+		schema: (value) => (value?.trim() ? Number(value) : 465),
+		description: '`465` (SSL, the default) or `587` (STARTTLS).'
+	},
+	SMTP_EMAIL: {
+		schema: optional,
+		description: 'The mailbox that signs in to `SMTP_HOST`, and the From address by default.'
+	},
+	SMTP_PASSWORD: {
+		schema: optional,
+		description: "That mailbox's password."
+	},
 	SMTP_URL: {
 		schema: optional,
 		description:
-			'Mail server, e.g. `smtps://user:pass@mail.example.com:465`. Unset: emails fail with a reason.'
+			'The whole mail server in one, e.g. `smtps://user:pass@mail.example.com:465`, in place of the `SMTP_HOST` set.'
 	},
 	SMTP_FROM: {
 		schema: optional,
-		description: 'The From of every email, e.g. `Kebena Coffee <hello@kebena.coffee>`.'
+		description:
+			'The From of every email, e.g. `Kebena Coffee <hello@kebenacoffee.com>`. Unset: `Kebena Coffee <SMTP_EMAIL>`.'
 	},
 	NOTIFY_DRY_RUN: {
 		schema: (value) => (value === 'true' ? true : value === 'false' ? false : undefined),

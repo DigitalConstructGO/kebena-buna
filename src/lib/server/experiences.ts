@@ -8,7 +8,7 @@ import { addLocalDays, fromLocal, localToday } from '@nahu/admin-kit/time';
 import { db } from '#lib/server/db/index.ts';
 import { audience, bookable, bookablePrice, bookingSession } from '#lib/server/db/schema.ts';
 
-const BY_REQUEST = ['private_event', 'school_visit'] as const;
+export const BY_REQUEST = ['private_event', 'school_visit'] as const;
 const SESSION_DAYS = 45;
 
 const columns = {

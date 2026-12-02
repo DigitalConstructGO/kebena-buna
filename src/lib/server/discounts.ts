@@ -5,7 +5,7 @@
  *
  * Refusals are `DiscountRefused`, carrying a message in the buyer's language for the code field.
  */
-import { and, count, eq, isNull, ne } from 'drizzle-orm';
+import { and, count, eq, gt, isNull, lt, lte, ne, or } from 'drizzle-orm';
 import type { Writer } from '@nahu/admin-kit/server/db';
 import { db } from '#lib/server/db/index.ts';
 import { discountCode, discountRedemption, order } from '#lib/server/db/schema.ts';
@@ -41,6 +41,26 @@ function checkUsable(c: Code | undefined, now = new Date()): asserts c is Code {
 	if (c.expiresAt && c.expiresAt < now) throw new DiscountRefused(m.site_discount_err_expired());
 	if (c.usageLimit != null && c.usedCount >= c.usageLimit)
 		throw new DiscountRefused(m.site_discount_err_used_up());
+}
+
+/**
+ * Whether any code could be used on a line of `itemType` now: switched on, inside its dates, not
+ * used up, and for that kind of line. A checkout with none hides its code box.
+ */
+export async function discountsOn(itemType: string, now = new Date()) {
+	const rows = await db
+		.select({ appliesTo: discountCode.appliesTo })
+		.from(discountCode)
+		.where(
+			and(
+				eq(discountCode.isActive, true),
+				isNull(discountCode.deletedAt),
+				or(isNull(discountCode.startsAt), lte(discountCode.startsAt, now)),
+				or(isNull(discountCode.expiresAt), gt(discountCode.expiresAt, now)),
+				or(isNull(discountCode.usageLimit), lt(discountCode.usedCount, discountCode.usageLimit))
+			)
+		);
+	return rows.some((r) => !r.appliesTo?.length || r.appliesTo.includes(itemType));
 }
 
 /** What a code takes off, for the checkout's preview: its rule, or a refusal. Not a claim. */

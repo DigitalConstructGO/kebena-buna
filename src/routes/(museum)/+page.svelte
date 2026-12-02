@@ -15,7 +15,9 @@
 	import Archive from '#lib/components/museum/Archive.svelte';
 	import Visit from '#lib/components/museum/Visit.svelte';
 	import SiteFooter from '#lib/components/museum/SiteFooter.svelte';
-	import { DATA_MODES, museumFor, type DataMode } from '#lib/content/museum.js';
+	import { DATA_MODES, footerContent, museumFor, type DataMode } from '#lib/content/museum.js';
+
+	let { data } = $props();
 
 	const dev = import.meta.env.DEV;
 	let pin = $state<HTMLElement>();
@@ -72,14 +74,15 @@
 		{#if content.farms.farms.length}<Farms content={content.farms} />{/if}
 		<Tibeb />
 		<Collection content={content.collection} />
-		<Bag />
+		<!-- the bag leads to the shop, so it is left out while the shop has nothing to sell -->
+		{#if data.shopOpen}<Bag />{/if}
 		{#if content.atlas.origins.length}<Atlas content={content.atlas} />{/if}
 		<People content={content.people} />
 		{#if content.archive.notes.length}<Archive content={content.archive} />{/if}
 		<Visit content={content.visit} />
 	{/key}
 </main>
-<SiteFooter content={content.footer} />
+<SiteFooter content={footerContent([], { quiz: Boolean(page.data.quizOpen) })} />
 
 <!-- The dev "Demo data / Worst case / Empty / One" switch is hidden for now.
      To bring it back: import DataToggle from '#lib/components/dev/DataToggle.svelte'

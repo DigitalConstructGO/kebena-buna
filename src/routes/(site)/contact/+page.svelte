@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { superForm } from 'sveltekit-superforms';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { directionsUrl, email, phone, phoneHref } from '#lib/content/contact.ts';
+	import { picture } from '#lib/content/picture.ts';
 	import Field from '#lib/site/Field.svelte';
 	import Trap from '#lib/site/Trap.svelte';
 	import Consent from '#lib/site/Consent.svelte';
@@ -52,6 +55,7 @@
 		<h1 class="title">{m.contact_title()}</h1>
 		<p class="lede">{m.contact_lede()}</p>
 	</header>
+	<HeadPicture src={picture(m.contact_head_photo, '')} />
 
 	<div class="section split">
 		<div class="form">
@@ -211,20 +215,13 @@
 				<dt class="label">{m.contact_hours()}</dt>
 				<dd>{m.contact_hours_value()}</dd>
 				<dt class="label">{m.contact_phone()}</dt>
-				<dd><a class="link num" href="tel:+251912605824">+251 912 605 824</a></dd>
+				<dd><a class="link num" href={phoneHref()}>{phone()}</a></dd>
 				<dt class="label">{m.contact_email()}</dt>
 				<dd>
-					<a class="link" href="mailto:info@kebenageneraltrading.com">
-						info@kebenageneraltrading.com
-					</a>
+					<a class="link" href="mailto:{email()}">{email()}</a>
 				</dd>
 			</dl>
-			<a
-				class="btn ghost small"
-				href="https://www.google.com/maps/search/?api=1&query=Coffee+cup+building+Jimma+Ethiopia"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
+			<a class="btn ghost small" href={directionsUrl()} target="_blank" rel="noopener noreferrer">
 				{m.contact_directions()}
 			</a>
 		</aside>
@@ -245,16 +242,17 @@
 		m.site_footer_membership()
 	]}
 	place={{ name: m.contact_place_name(), area: m.contact_place_area() }}
+	photo={picture(m.home_visit_photo, '/tour/building.webp')}
 	rows={[
 		{ label: m.contact_address(), value: m.contact_address_value() },
 		{ label: m.contact_hours(), value: m.contact_hours_value() },
-		{ label: m.contact_phone(), value: '+251 912 605 824' },
-		{ label: m.contact_email(), value: 'info@kebenageneraltrading.com' }
+		{ label: m.contact_phone(), value: phone() },
+		{ label: m.contact_email(), value: email() }
 	]}
 	actions={[
 		{
 			label: m.contact_directions(),
-			href: 'https://www.google.com/maps/search/?api=1&query=Coffee+cup+building+Jimma+Ethiopia',
+			href: directionsUrl(),
 			external: true
 		},
 		{ label: m.site_footer_tickets(), href: localizeHref('/visit') }

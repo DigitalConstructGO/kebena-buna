@@ -8,6 +8,9 @@
 	import { siteHref } from '#lib/site/locale.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { m } from '#lib/i18n.ts';
+	import HeadPicture from '#lib/site/HeadPicture.svelte';
+	import { picture } from '#lib/content/picture.ts';
+	import { phone, phoneHref } from '#lib/content/contact.ts';
 	import { formatDate, formatDateTime, money, tr } from '#lib/format.ts';
 
 	let { data, form } = $props();
@@ -66,6 +69,7 @@
 		<h1 class="title">{o.number}</h1>
 		<p class="lede">{m.track_lede({ name: o.contactName ?? '' })}</p>
 	</header>
+	<HeadPicture src={picture(m.track_head_photo, '')} />
 
 	<div class="section split">
 		<div class="form">
@@ -129,7 +133,7 @@
 							{#if form?.payError}<p class="error" role="alert">{form.payError}</p>{/if}
 						{:else if !data.accounts.length}
 							<p class="muted">{m.track_pay_offline()}</p>
-							<p><a class="link" href="tel:+251912605824">+251 912 605 824</a></p>
+							<p><a class="link" href={phoneHref()}>{phone()}</a></p>
 						{/if}
 
 						{#if data.accounts.length}

@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { srcsetFor } from '#lib/img.js';
 	import { setupGsap } from '#lib/gsap.js';
 	import { whenIdle } from '#lib/reveal.js';
 	import ImageViewer from '@nahu/admin-kit/components/ImageViewer.svelte';
 	import type { JourneyContent, JourneyStep } from '#lib/content/museum.js';
 	import { m } from '#lib/i18n.ts';
+	import { picture } from '#lib/content/picture.ts';
 	import { awayWhenHidden } from './away.js';
+	import JourneySlides from './JourneySlides.svelte';
 
 	let { content }: { content: JourneyContent } = $props();
 
@@ -41,10 +42,16 @@
 	const CH = 40;
 
 	let root = $state<HTMLElement>();
-	let broken = $state<Record<string, boolean>>({});
-	/** A step's photo pressed opens all the steps' photos large, starting on that one. */
+	/** A step's photo pressed opens every step's photos large, starting on that one. */
 	let viewerOpen = $state(false);
 	let viewerAt = $state(0);
+	const viewed = $derived(
+		steps.flatMap((s) => [
+			{ src: s.photo.src, caption: `${s.title} ${s.accent}: ${s.photo.alt}` },
+			// an extra photo's description already names the step
+			...(s.gallery ?? []).map((p) => ({ src: p.src, caption: p.alt }))
+		])
+	);
 	/** The cup fills once the stream reaches it. */
 	let full = $state(false);
 	/** The cup is on screen: only then do the ripples run. */
@@ -500,29 +507,20 @@
 										<span class="suit">{m.home_journey_card_suit()}</span>
 									</div>
 									<figure class="photo">
-										{#if !broken[s.id]}
-											<button
-												type="button"
-												class="zoom"
-												aria-label={m.home_view_larger({ title: `${s.title} ${s.accent}` })}
-												onclick={() => {
-													viewerAt = i;
-													viewerOpen = true;
-												}}
-											>
-												<img
-													src={s.photo.src}
-													srcset={srcsetFor(s.photo.src)}
-													sizes={s.wide
-														? '(min-width: 900px) 640px, 90vw'
-														: '(min-width: 900px) 440px, 90vw'}
-													alt={s.photo.alt}
-													loading="lazy"
-													decoding="async"
-													onerror={() => (broken = { ...broken, [s.id]: true })}
-												/>
-											</button>
-										{/if}
+										<JourneySlides
+											photos={[s.photo, ...(s.gallery ?? [])]}
+											title={`${s.title} ${s.accent}`}
+											sizes={s.wide
+												? '(min-width: 900px) 640px, 90vw'
+												: '(min-width: 900px) 440px, 90vw'}
+											onopen={(src) => {
+												viewerAt = Math.max(
+													0,
+													viewed.findIndex((v) => v.src === src)
+												);
+												viewerOpen = true;
+											}}
+										/>
 									</figure>
 									<!-- one level under the act heading, or straight under the section's when there are no acts -->
 									<svelte:element this={act.title ? 'h4' : 'h3'} class="step-title">
@@ -543,7 +541,7 @@
 				<!-- the bag this coffee came from, standing just behind the cup once it is poured -->
 				<div class="bag">
 					<img
-						src="/hero/bag-front.jpg"
+						src={picture(m.museum_bag_photo, '/hero/bag-front.jpg')}
 						alt={m.home_journey_bag_alt()}
 						width="452"
 						height="632"
@@ -609,8 +607,8 @@
 	<ImageViewer
 		bind:open={viewerOpen}
 		bind:index={viewerAt}
-		images={steps.map((s) => s.photo.src)}
-		captions={steps.map((s) => `${s.title} ${s.accent}: ${s.photo.alt}`)}
+		images={viewed.map((v) => v.src)}
+		captions={viewed.map((v) => v.caption)}
 		title={`${content.title} ${content.accent}`}
 	/>
 {/if}
@@ -816,25 +814,6 @@
 		overflow: hidden;
 		/* shown when a photo is missing, so the card keeps its shape */
 		background: var(--well);
-	}
-	.zoom {
-		display: block;
-		width: 100%;
-		height: 100%;
-		padding: 0;
-		border: 0;
-		background: none;
-		cursor: zoom-in;
-	}
-	.zoom:focus-visible {
-		outline: 2px solid var(--color-lime-400);
-		outline-offset: -2px;
-	}
-	.photo img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
 	}
 	.step-title,
 	.step p {

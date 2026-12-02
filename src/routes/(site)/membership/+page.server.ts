@@ -22,7 +22,7 @@ import {
 } from '#lib/server/site.ts';
 import { transfersOn } from '#lib/server/transfers.ts';
 import { completeFreeOrder } from '#lib/server/freeOrders.ts';
-import { DiscountRefused } from '#lib/server/discounts.ts';
+import { DiscountRefused, discountsOn } from '#lib/server/discounts.ts';
 import { membershipSignupSchema } from '#lib/schemas/signup.ts';
 import { m } from '#lib/i18n.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -103,6 +103,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		latestStart: addLocalDays(today, 90),
 		paymentsOn: paymentsOn(),
 		transfersOn: await transfersOn(),
+		discountsOn: await discountsOn('membership'),
 		renewing: renewing?.number ?? null,
 		form: await superValidate(
 			{

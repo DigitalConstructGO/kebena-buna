@@ -7,6 +7,9 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+/kebena-cpanel.zip
+/kebena-cpanel/
+/build.tar.gz
 
 # OS
 .DS_Store
@@ -35,6 +38,11 @@ project.inlang/cache/
 *.docx
 /Client_Questionnaire.pdf
 /Developer_Brief_CX-01_Confidential.pdf
+/Kebena_Features_and_Client_Checklist.pdf
 
 # Staff help guide and other docs: hold sign-in passwords, build with `node docs/help/build.mjs`
 /docs/
+/e2e/.help/
+# The illustrated dashboard guide's capture and build (npm run help:capture): kept local
+/e2e/help/
+/playwright.help.config.ts
